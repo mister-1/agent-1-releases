@@ -550,14 +550,14 @@ footer a { color: inherit; }
           <label class="plan-opt">
             <input type="radio" name="plan" value="monthly">
             <b id="plan-m-title">รายเดือน</b>
-            <span class="amt" id="plan-m-amt">590 บาท</span>
+            <span class="amt" id="plan-m-amt">299 บาท</span>
             <small id="plan-m-note">ใช้ได้ 30 วัน ต่อทีละเดือน เลิกเมื่อไหร่ก็ได้</small>
           </label>
           <label class="plan-opt">
             <input type="radio" name="plan" value="lifetime" checked>
             <b id="plan-l-title">ซื้อขาด</b>
             <span class="amt" id="plan-l-amt">1,888 บาท</span>
-            <small id="plan-l-note">จ่ายครั้งเดียว ใช้ได้ตลอดไป อัปเดตฟรี 1 ปี</small>
+            <small id="plan-l-note">จ่ายครั้งเดียว ใช้ได้ตลอดไป อัปเดตฟรี 1 ปี · หลังจากนั้นต่อ MA 790 บาท/ปี (ไม่บังคับ)</small>
           </label>
         </div>
         <p class="pay-total" id="pay-total">ยอดที่ต้องโอน <b>1,888 บาท</b></p>
@@ -1015,12 +1015,16 @@ footer a { color: inherit; }
   var ticket = (params.get('t') || '').trim();
 
   /*
-   * แพ็กเกจรายเดือน 590 / ซื้อขาด 1,888 (0.492.0) — ราคาที่โชว์ปรับตามลูกค้า (ต่อรายเดือน / หักเงินรายเดือนใน 60 วัน)
-   * จากใบเสนอราคาที่ buy-prefill ส่งมา · ยอดจริงที่ตรวจสลิปคิดที่เซิร์ฟเวอร์อีกรอบ ไม่เชื่อตัวเลขในหน้านี้
+   * แพ็กเกจรายเดือน / ซื้อขาด (0.492.0) + โปรเดือนแรก (0.493.0) — ราคาจริงอยู่ตาราง license_pricing (แอดมินแก้/ต่อโปรได้)
+   * ราคาที่โชว์ปรับตามลูกค้า (โปรเดือนแรก / ต่อรายเดือน / หักเงินรายเดือนใน 60 วัน) จากใบเสนอราคาที่ buy-prefill ส่งมา
+   * ยอดจริงที่ตรวจสลิปคิดที่เซิร์ฟเวอร์อีกรอบ ไม่เชื่อตัวเลขในหน้านี้ · ค่าข้างล่างเป็นค่าสำรองตอนโหลดราคาไม่ได้
    */
-  var PRICE = { monthly: 590, lifetime: 1888 };
+  var PRICE = { monthly: 299, monthlyRegular: 499, lifetime: 1888, promo: true, promoUntil: '2027-01-31T16:59:59Z', ma: 790 };
   var quotes = null;
-  var baht = function (n) { return Number(n).toLocaleString('th-TH') + ' บาท'; };
+  var baht = function (n) { return Number(n).toLocaleString('th-TH', { maximumFractionDigits: 2 }) + ' บาท'; };
+  var thDate = function (iso) {
+    return iso ? new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }) : '';
+  };
   function planValue() {
     var el = form.querySelector('input[name="plan"]:checked');
     return el && el.value === 'monthly' ? 'monthly' : 'lifetime';
@@ -1033,6 +1037,19 @@ footer a { color: inherit; }
     document.getElementById('plan-m-amt').textContent = baht(amountFor('monthly'));
     document.getElementById('plan-l-amt').textContent = baht(amountFor('lifetime'));
     var qm = quotes && quotes.monthly, ql = quotes && quotes.lifetime;
+    // โปรเดือนแรก: ลูกค้าที่มาจากแอป (มีใบเสนอราคา) รู้แน่ว่าได้ไหม · มาจากหน้าเว็บ (ไม่รู้ว่าใคร) บอกเงื่อนไขไว้
+    var regular = qm && qm.regular_price ? qm.regular_price : PRICE.monthlyRegular;
+    var promoNow = qm ? qm.promo === true : PRICE.promo;
+    var promoUntil = (qm && qm.promo_until) || PRICE.promoUntil;
+    if (promoNow) {
+      document.getElementById('plan-m-title').textContent = 'รายเดือน · โปรเดือนแรก';
+      document.getElementById('plan-m-note').textContent = 'เดือนต่อไป ' + baht(regular) + ' · โปรถึง ' + thDate(promoUntil)
+        + (qm ? '' : ' (ลูกค้าใหม่ ครั้งเดียวต่อคน — เคยใช้รายเดือนแล้วคิด ' + baht(regular) + ')')
+        + ' · ใช้ได้ 30 วัน เลิกเมื่อไหร่ก็ได้';
+    } else if (!qm || qm.kind !== 'renew') {
+      document.getElementById('plan-m-title').textContent = 'รายเดือน';
+      document.getElementById('plan-m-note').textContent = 'ใช้ได้ 30 วัน ต่อทีละเดือน เลิกเมื่อไหร่ก็ได้';
+    }
     if (qm && qm.kind === 'renew') {
       document.getElementById('plan-m-title').textContent = 'ต่อรายเดือน';
       document.getElementById('plan-m-note').textContent = 'ต่ออีก 30 วันจากวันหมดเดิม (จ่ายก่อนหมดไม่เสียวัน) คีย์เดิม';
@@ -1050,6 +1067,16 @@ footer a { color: inherit; }
       : 'สลิปส่งถึงผู้ดูแลทันที ตรวจยอดเงินเข้าแล้วส่ง License Key ให้ทางแชทและอีเมล';
   }
   form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.addEventListener('change', renderPlans); });
+  // ราคาปัจจุบันจากคลาวด์ (แอดมินต่อ/ปิดโปรได้) — ใบเสนอราคาของลูกค้าจากแอป (quotes) ชนะเสมอ
+  fetch('https://isybspjpolddloxxnsli.supabase.co/functions/v1/license/pricing').then(function (r) { return r.json(); }).then(function (d) {
+    if (!d || !d.ok || !(d.monthly > 0) || !(d.lifetime > 0)) return;
+    PRICE.promo = d.promo_active === true;
+    PRICE.monthlyRegular = d.monthly;
+    PRICE.monthly = PRICE.promo ? d.monthly_first : d.monthly;
+    PRICE.promoUntil = d.promo_until;
+    PRICE.lifetime = d.lifetime;
+    renderPlans();
+  }).catch(function () { /* ใช้ค่าสำรอง */ });
   // ?plan=monthly จากหน้าราคา/ลิงก์ตัวแทน
   if (params.get('plan') === 'monthly') form.querySelector('input[name="plan"][value="monthly"]').checked = true;
   renderPlans();
@@ -1184,6 +1211,16 @@ footer a { color: inherit; }
       try { localStorage.setItem(SENT_KEY, JSON.stringify({ email: email, at: Date.now() })); } catch (err) { /* ignore */ }
       showDone(email, data.duplicate === true);
       showSlipResult(data.slip || null);
+      // ยอดจริงต่างจากที่โชว์ (เช่น เคยใช้รายเดือนแล้วจึงไม่ได้โปรเดือนแรก) — บอกตรง ๆ ว่าต้องโอนเท่าไร
+      if (data.purchase && typeof data.purchase.amount === 'number' && data.purchase.amount !== amountFor(planValue())) {
+        var box = document.getElementById('slip-result');
+        var extra = 'ยอดของคุณคือ ' + baht(data.purchase.amount)
+          + (data.purchase.plan === 'monthly' && !data.purchase.promo ? ' (อีเมล/เบอร์นี้เคยใช้รายเดือนแล้ว จึงไม่ได้ราคาโปรเดือนแรก)' : '')
+          + ' — ถ้าโอนไม่ตรงยอด ผู้ดูแลจะทักไปคุยก่อนอนุมัติ';
+        box.textContent = (box.hidden ? '' : box.textContent + ' · ') + extra;
+        box.className = 'slip-result info';
+        box.hidden = false;
+      }
       document.getElementById('modal-email').textContent = email;
       modal.classList.add('show');
     } catch (err) {
