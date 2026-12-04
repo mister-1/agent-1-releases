@@ -223,9 +223,180 @@ footer.bottom { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(-
 .tut-ch button:hover { border-color: var(--primary); color: var(--primary); }
 .tut-ch button.on { border-color: var(--primary); color: var(--primary); }
 .tut-ch button b { font-variant-numeric: tabular-nums; color: var(--primary); font-weight: 600; margin-right: 4px; }
+/* a1-shell:start */
+/* ══ a1-shell: แถบเมนูบนร่วมทุกหน้า + ชั้นตกแต่งแบบ Magic UI (github.com/magicuidesign/magicui · MIT) ══
+   ต้นฉบับอยู่ docs/_shell/ — แก้ที่นั่นแล้ว `node scripts/web-shell.mjs` ห้ามแก้ในหน้าเว็บตรง ๆ จะถูกเขียนทับ
+   สีของแถบตั้งเองทั้งหมด (ไม่อิงตัวแปรของแต่ละหน้า ซึ่งตั้งชื่อไม่ตรงกัน) สว่าง/มืดตามพื้นหน้าจริง (shell.js ใส่ data-a1-dark) */
+
+:root { --a1-accent: oklch(0.58 0.17 252); --a1-accent-2: oklch(0.62 0.19 295); }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+::selection { background: color-mix(in oklch, var(--a1-accent) 28%, transparent); }
+:focus-visible { outline: 2px solid var(--a1-accent); outline-offset: 2px; border-radius: 6px; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* แสงพื้นหลังบนสุดของหน้า (ออโรรา) — อยู่หลังเนื้อหาเสมอ */
+.a1-aurora { pointer-events: none; position: absolute; left: 0; right: 0; top: 0; height: 640px; z-index: -1; overflow: hidden; }
+.a1-aurora::before, .a1-aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
+.a1-aurora::before { width: 620px; height: 380px; left: 50%; top: -220px; transform: translateX(-70%); background: color-mix(in oklch, var(--a1-accent) 30%, transparent); }
+.a1-aurora::after { width: 520px; height: 340px; left: 50%; top: -200px; transform: translateX(10%); background: color-mix(in oklch, var(--a1-accent-2) 22%, transparent); }
+[data-a1-dark] .a1-aurora::before, [data-a1-dark] .a1-aurora::after { opacity: .35; }
+
+/* ── แถบเมนูบน ── */
+.a1-nav { position: sticky; top: 0; z-index: 1000; font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, sans-serif;
+  --n-bg: rgb(255 255 255 / .72); --n-line: rgb(15 23 42 / .08); --n-text: #0f172a; --n-muted: #475569; --n-hover: rgb(15 23 42 / .05); --n-panel: #fff;
+  background: var(--n-bg); border-bottom: 1px solid var(--n-line);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+[data-a1-dark] .a1-nav { --n-bg: rgb(9 13 22 / .72); --n-line: rgb(255 255 255 / .08); --n-text: #f1f5f9; --n-muted: #94a3b8; --n-hover: rgb(255 255 255 / .06); --n-panel: #0d1320; }
+.a1-nav * { box-sizing: border-box; }
+.a1-nav-in { max-width: 1120px; margin: 0 auto; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 6px; }
+.a1-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--n-text); margin-right: 10px; flex: none; }
+.a1-logo img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 14px -4px color-mix(in oklch, var(--a1-accent) 60%, transparent); }
+.a1-logo b { font-size: 16px; font-weight: 800; letter-spacing: -.2px; line-height: 1.1; }
+.a1-logo small { display: block; font-size: 11px; font-weight: 500; color: var(--n-muted); letter-spacing: 0; }
+.a1-links { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.a1-link, .a1-drop > button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: none;
+  font: inherit; font-size: 14.5px; font-weight: 600; color: var(--n-muted); text-decoration: none; cursor: pointer; transition: color .15s, background .15s; }
+.a1-link:hover, .a1-drop > button:hover, .a1-drop.open > button { color: var(--n-text); background: var(--n-hover); }
+.a1-link[aria-current="page"] { color: var(--n-text); background: var(--n-hover); }
+.a1-drop { position: relative; }
+.a1-drop svg.chev { width: 14px; height: 14px; transition: transform .2s; }
+.a1-drop.open svg.chev { transform: rotate(180deg); }
+.a1-menu { position: absolute; top: calc(100% + 8px); left: -8px; min-width: 300px; padding: 6px; border-radius: 16px; background: var(--n-panel); border: 1px solid var(--n-line);
+  box-shadow: 0 24px 60px -20px rgb(2 6 23 / .35), 0 2px 6px rgb(2 6 23 / .06);
+  opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top left; pointer-events: none; transition: opacity .16s, transform .16s; }
+.a1-drop.open .a1-menu { opacity: 1; transform: none; pointer-events: auto; }
+.a1-menu a { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 11px; text-decoration: none; color: var(--n-text); }
+.a1-menu a:hover, .a1-menu a[aria-current="page"] { background: var(--n-hover); }
+.a1-menu .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in oklch, var(--a1-accent) 12%, transparent); color: var(--a1-accent); font-size: 17px; }
+.a1-menu b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+.a1-menu span.d { display: block; font-size: 12.5px; color: var(--n-muted); line-height: 1.4; }
+.a1-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.a1-social { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--n-muted); transition: color .15s, background .15s; }
+.a1-social:hover { color: var(--n-text); background: var(--n-hover); }
+.a1-social svg { width: 18px; height: 18px; fill: currentColor; }
+.a1-cta { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; color: #fff !important; text-decoration: none; white-space: nowrap;
+  background: linear-gradient(135deg, var(--a1-accent), var(--a1-accent-2));
+  box-shadow: 0 8px 22px -10px color-mix(in oklch, var(--a1-accent) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .22); transition: transform .15s, filter .15s; }
+.a1-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.a1-burger { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--n-line); background: none; color: var(--n-text); cursor: pointer; place-items: center; }
+.a1-burger svg { width: 20px; height: 20px; }
+.a1-sheet { display: none; }
+
+@media (max-width: 860px) {
+  .a1-links, .a1-right .a1-social { display: none; }
+  .a1-burger { display: inline-grid; }
+  .a1-cta { height: 36px; padding: 0 12px; font-size: 13.5px; }
+  .a1-sheet { display: block; position: fixed; inset: 60px 0 auto 0; max-height: calc(100dvh - 60px); overflow-y: auto; padding: 10px 14px 18px;
+    background: var(--n-panel); border-bottom: 1px solid var(--n-line); box-shadow: 0 30px 60px -30px rgb(2 6 23 / .45);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; }
+  .a1-nav.open .a1-sheet { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
+  .a1-sheet p { margin: 14px 8px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--n-muted); }
+  .a1-sheet a.row { display: flex; gap: 12px; align-items: center; padding: 11px 10px; border-radius: 12px; text-decoration: none; color: var(--n-text); font-size: 15.5px; font-weight: 600; }
+  .a1-sheet a.row:hover, .a1-sheet a.row[aria-current="page"] { background: var(--n-hover); }
+  .a1-sheet a.row .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in oklch, var(--a1-accent) 12%, transparent); font-size: 16px; }
+  .a1-sheet .soc { display: flex; gap: 8px; margin: 14px 8px 0; }
+  .a1-sheet .soc a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 11px; border: 1px solid var(--n-line); color: var(--n-text); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .a1-sheet .soc svg { width: 18px; height: 18px; fill: currentColor; }
+}
+@media (max-width: 380px) { .a1-logo small { display: none; } }
+
+/* ── เอฟเฟกต์แบบ Magic UI (CSS ล้วน) ── */
+.mu-host { position: relative; isolation: isolate; }
+.mu-dots { pointer-events: none; position: absolute; left: 0; right: 0; top: 0; height: 560px; z-index: -1;
+  background-image: radial-gradient(color-mix(in oklch, currentColor 14%, transparent) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); }
+.mu-beam { pointer-events: none; position: absolute; inset: calc(var(--mu-bw, 2px) * -1); border-radius: inherit; border: var(--mu-bw, 2px) solid transparent;
+  -webkit-mask: linear-gradient(#000, #000), linear-gradient(#000, #000); -webkit-mask-clip: padding-box, border-box; -webkit-mask-composite: xor;
+  mask: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-clip: padding-box, border-box; mask-composite: exclude; }
+.mu-beam::after { content: ''; position: absolute; aspect-ratio: 1; width: 170px;
+  background: linear-gradient(to left, oklch(0.80 0.15 75), oklch(0.66 0.20 330), transparent);
+  offset-anchor: 90% 50%; offset-path: rect(0 auto auto 0 round 170px); animation: mu-beam 9s linear infinite; }
+@keyframes mu-beam { to { offset-distance: 100%; } }
+.mu-shimmer, .a1-cta { position: relative; isolation: isolate; overflow: hidden; }
+.mu-shimmer::before, .a1-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .38) 50%, transparent 70%); transform: translateX(-120%); animation: mu-shimmer 3.4s ease-in-out infinite; }
+.a1-cta::before { z-index: 1; }
+@keyframes mu-shimmer { 0%, 35% { transform: translateX(-120%); } 70%, 100% { transform: translateX(120%); } }
+.mu-gradient-text { background: linear-gradient(90deg, currentColor, var(--a1-accent), var(--a1-accent-2), currentColor); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: mu-gradient 9s linear infinite; }
+@keyframes mu-gradient { to { background-position: 300% 0; } }
+.mu-spot { position: relative; isolation: isolate; transition: box-shadow .25s, transform .25s; }
+.mu-spot::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--mu-x, 50%) var(--mu-y, 50%), color-mix(in oklch, var(--a1-accent) 12%, transparent), transparent 70%); }
+.mu-spot:hover::before { opacity: 1; }
+.mu-spot:hover { box-shadow: 0 18px 40px -24px rgb(2 6 23 / .35); }
+.mu-on .mu-reveal { opacity: 0; filter: blur(6px); transform: translateY(10px); transition: opacity .55s cubic-bezier(.2,.7,.2,1), filter .55s, transform .55s cubic-bezier(.2,.7,.2,1); }
+.mu-on .mu-reveal.mu-in { opacity: 1; filter: none; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mu-beam { display: none; }
+  .mu-shimmer::before, .a1-cta::before, .mu-gradient-text { animation: none; }
+  .mu-on .mu-reveal { opacity: 1; filter: none; transform: none; transition: none; }
+}
+@media print { .a1-nav, .a1-aurora, .mu-dots, .mu-beam { display: none !important; } }
+/* เฉพาะหน้านี้ */
+.wrap > header.top .brand { display: none; }
+/* a1-shell:end */
 </style>
 </head>
 <body>
+<!-- a1-shell:start -->
+<nav class="a1-nav" aria-label="เมนูหลัก">
+  <div class="a1-nav-in">
+    <a class="a1-logo" href="https://agent1-app.pages.dev/start" aria-label="Agent-1 หน้าแรก">
+      <img src="https://agent1-app.pages.dev/media/brand/icon-192.png" alt="" width="32" height="32">
+      <span><b>Agent-1</b><small>AI Automation Platform</small></span>
+    </a>
+    <ul class="a1-links">
+      <li><a class="a1-link" href="https://agent1-app.pages.dev/start" data-path="/start">เริ่มใช้งาน</a></li>
+      <li><a class="a1-link" href="https://agent1-app.pages.dev/price" data-path="/price">ราคา</a></li>
+      <li class="a1-drop">
+        <button type="button" aria-expanded="false" aria-haspopup="true">คู่มือ
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="a1-menu" role="menu">
+          <a href="https://agent1-app.pages.dev/install" data-path="/install"><span class="ic">⬇</span><span><b>ติดตั้งครั้งแรก</b><span class="d">ดาวน์โหลด · ปลดล็อก Windows/Mac · กรอกคีย์</span></span></a>
+          <a href="https://agent1-app.pages.dev/" data-path="/"><span class="ic">📘</span><span><b>คู่มือตั้งค่าฉบับเต็ม</b><span class="d">ตั้งค่าหลังเปิดแอปครั้งแรก ทีละขั้นพร้อมภาพ</span></span></a>
+          <a href="https://agent1-app.pages.dev/api-key" data-path="/api-key"><span class="ic">🔑</span><span><b>ขอคีย์ Google AI ฟรี</b><span class="d">ทางเลือกเสริม 10 ขั้น ราว 3 นาที</span></span></a>
+          <a href="https://agent1-app.pages.dev/gamelive" data-path="/gamelive"><span class="ic">🎮</span><span><b>เกมไลฟ์ใน LIVE Studio</b><span class="d">วางเกมไลฟ์ TikTok ครั้งแรก</span></span></a>
+          <a href="https://youtu.be/R81fnW4QpEs" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>คลิปเริ่มใช้งาน</b><span class="d">4 นาทีบน YouTube</span></span></a>
+        </div>
+      </li>
+      <li><a class="a1-link" href="https://agent1-app.pages.dev/agent" data-path="/agent">ตัวแทนขาย</a></li>
+      <li><a class="a1-link" href="https://agent1-app.pages.dev/register?mode=buy" data-path="/register" data-mode="buy">สั่งซื้อ</a></li>
+    </ul>
+    <div class="a1-right">
+      <a class="a1-social" href="https://www.facebook.com/Agent1AI" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg></a>
+      <a class="a1-social" href="https://www.youtube.com/@Agent-1.system" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
+      <a class="a1-cta" href="https://agent1-app.pages.dev/register?mode=trial">ทดลองฟรี 7 วัน</a>
+      <button class="a1-burger" type="button" aria-label="เปิดเมนู" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="a1-sheet">
+    <a class="row" href="https://agent1-app.pages.dev/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
+    <a class="row" href="https://agent1-app.pages.dev/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
+    <a class="row" href="https://agent1-app.pages.dev/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
+    <a class="row" href="https://agent1-app.pages.dev/agent" data-path="/agent"><span class="ic">🤝</span>สมัครตัวแทนขาย</a>
+    <p>คู่มือ</p>
+    <a class="row" href="https://agent1-app.pages.dev/start" data-path="/start"><span class="ic">🚀</span>เริ่มใช้งานใน 10 นาที</a>
+    <a class="row" href="https://agent1-app.pages.dev/install" data-path="/install"><span class="ic">⬇</span>ติดตั้งครั้งแรก</a>
+    <a class="row" href="https://agent1-app.pages.dev/" data-path="/"><span class="ic">📘</span>คู่มือตั้งค่าฉบับเต็ม</a>
+    <a class="row" href="https://agent1-app.pages.dev/api-key" data-path="/api-key"><span class="ic">🔑</span>ขอคีย์ Google AI ฟรี</a>
+    <a class="row" href="https://agent1-app.pages.dev/gamelive" data-path="/gamelive"><span class="ic">🎮</span>เกมไลฟ์ใน LIVE Studio</a>
+    <a class="row" href="https://youtu.be/R81fnW4QpEs" target="_blank" rel="noopener"><span class="ic">▶</span>คลิปเริ่มใช้งาน</a>
+    <div class="soc">
+      <a href="https://www.facebook.com/Agent1AI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg>Facebook</a>
+      <a href="https://www.youtube.com/@Agent-1.system" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>YouTube</a>
+    </div>
+  </div>
+</nav>
+<div class="a1-aurora" aria-hidden="true"></div>
+<!-- a1-shell:end -->
 <div class="wrap">
 
   <header class="top">
@@ -891,5 +1062,88 @@ document.querySelectorAll('.tut').forEach(function (box) {
   });
 });
 </script>
+<!-- a1-shell:start -->
+<script>window.A1_CFG = {"gradient":"h1.title","spot":".card, .step, details.more","reveal":"section"};</script>
+<script>
+/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
+(function () {
+  try {
+    var doc = document, root = doc.documentElement;
+    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
+
+    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
+    var tone = function () {
+      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
+      var bg = getComputedStyle(doc.body).backgroundColor;
+      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
+      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
+      var c = cx.getImageData(0, 0, 1, 1).data;
+      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
+    };
+    tone();
+    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
+
+    /* ไฮไลต์หน้าปัจจุบัน */
+    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
+    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+    var mode = new URLSearchParams(location.search).get('mode');
+    q('.a1-nav [data-path]').forEach(function (a) {
+      if (a.getAttribute('data-path') !== path) return;
+      var m = a.getAttribute('data-mode');
+      if (m && mode && m !== mode) return;
+      a.setAttribute('aria-current', 'page');
+    });
+
+    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
+    var nav = doc.querySelector('.a1-nav');
+    if (nav) {
+      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
+      var burger = nav.querySelector('.a1-burger');
+      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      if (dropBtn) {
+        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
+        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
+        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
+      }
+      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
+      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
+    }
+
+    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
+    var cfg = window.A1_CFG || {};
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    q(cfg.dots).forEach(function (el) {
+      el.classList.add('mu-host');
+      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
+    });
+    q(cfg.beam).forEach(function (el) {
+      el.classList.add('mu-host');
+      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
+      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
+      el.appendChild(b);
+    });
+    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
+    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
+    q(cfg.spot).forEach(function (el) {
+      el.classList.add('mu-spot');
+      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
+    });
+    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
+      q(cfg.reveal).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
+        el.classList.add('mu-reveal'); io.observe(el);
+      });
+      root.classList.add('mu-on');
+    }
+  } catch (e) { /* ตกแต่งอย่างเดียว */ }
+})();
+</script>
+<!-- a1-shell:end -->
 </body>
 </html>
