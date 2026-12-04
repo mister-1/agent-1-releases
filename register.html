@@ -397,6 +397,14 @@ body:not(.trial) .trial-only { display: none !important; }
 .slip-result.ok { background: var(--ok-ghost); color: var(--ok); }
 .slip-result.warn { background: var(--danger-ghost); color: var(--danger); }
 .slip-result.info { background: var(--primary-ghost); color: var(--primary-strong); }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 0 0 12px; }
+.plan-opt { position: relative; display: block; border: 1.5px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; background: var(--surface); }
+.plan-opt:has(input:checked) { border-color: var(--primary); background: var(--primary-ghost); }
+.plan-opt input { position: absolute; top: 14px; right: 14px; }
+.plan-opt b { display: block; font-size: 17px; }
+.plan-opt .amt { font-size: 22px; font-weight: 800; color: var(--primary-strong); }
+.plan-opt small { display: block; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+.pay-total { font-size: 15px; margin: 0 0 12px; }
 .keybox {
   display: flex;
   flex-wrap: wrap;
@@ -537,7 +545,22 @@ footer a { color: inherit; }
     <fieldset class="buy-only">
       <legend>ชำระเงิน<small>โอนเข้าบัญชีด้านล่าง แล้วแนบสลิปการโอน</small></legend>
       <div class="pay">
-        <p class="price">ราคา <b>1,888 บาท</b> · จ่ายครั้งเดียว ใช้ได้ตลอดไป</p>
+        <!-- แพ็กเกจ (0.492.0): ราคาจริงคิดที่ฐานข้อมูล (license_purchase_quote) — ตัวเลขตรงนี้แค่โชว์ ต้องตรงกับ PRICE ด้านล่าง -->
+        <div class="plans" role="radiogroup" aria-label="เลือกแพ็กเกจ">
+          <label class="plan-opt">
+            <input type="radio" name="plan" value="monthly">
+            <b id="plan-m-title">รายเดือน</b>
+            <span class="amt" id="plan-m-amt">590 บาท</span>
+            <small id="plan-m-note">ใช้ได้ 30 วัน ต่อทีละเดือน เลิกเมื่อไหร่ก็ได้</small>
+          </label>
+          <label class="plan-opt">
+            <input type="radio" name="plan" value="lifetime" checked>
+            <b id="plan-l-title">ซื้อขาด</b>
+            <span class="amt" id="plan-l-amt">1,888 บาท</span>
+            <small id="plan-l-note">จ่ายครั้งเดียว ใช้ได้ตลอดไป อัปเดตฟรี 1 ปี</small>
+          </label>
+        </div>
+        <p class="pay-total" id="pay-total">ยอดที่ต้องโอน <b>1,888 บาท</b></p>
         <div class="bank">
           <div class="logo"><img src="https://agent1-app.pages.dev/media/brand/ttb.png" alt="ttb" width="360" height="180"></div>
           <div class="who"><b><span style="white-space:nowrap">ธนาคารทหารไทยธนชาต</span> (ttb)</b><br>ชื่อบัญชี <span style="white-space:nowrap">นายสิทธิโชค ตั้งทรัพยากร</span></div>
@@ -554,7 +577,7 @@ footer a { color: inherit; }
             <span id="slip-label"><b>แตะเพื่อเลือกรูปสลิป</b><br>ภาพหน้าจอสลิปจากแอปธนาคารได้เลย</span>
             <img id="slip-preview" alt="ตัวอย่างสลิปที่เลือก" hidden>
           </label>
-          <span class="hint">สลิปส่งถึงผู้ดูแลทันที ตรวจยอดเงินเข้าแล้วส่ง License Key ให้ทางแชทและอีเมล</span>
+          <span class="hint" id="slip-hint">สลิปส่งถึงผู้ดูแลทันที ตรวจยอดเงินเข้าแล้วส่ง License Key ให้ทางแชทและอีเมล</span>
         </div>
       </div>
     </fieldset>
@@ -990,6 +1013,47 @@ footer a { color: inherit; }
    * ตั๋วเสีย/หมดอายุ = ฟอร์มว่างตามปกติ · ช่องที่ลูกค้าพิมพ์ไว้แล้วไม่ทับ
    */
   var ticket = (params.get('t') || '').trim();
+
+  /*
+   * แพ็กเกจรายเดือน 590 / ซื้อขาด 1,888 (0.492.0) — ราคาที่โชว์ปรับตามลูกค้า (ต่อรายเดือน / หักเงินรายเดือนใน 60 วัน)
+   * จากใบเสนอราคาที่ buy-prefill ส่งมา · ยอดจริงที่ตรวจสลิปคิดที่เซิร์ฟเวอร์อีกรอบ ไม่เชื่อตัวเลขในหน้านี้
+   */
+  var PRICE = { monthly: 590, lifetime: 1888 };
+  var quotes = null;
+  var baht = function (n) { return Number(n).toLocaleString('th-TH') + ' บาท'; };
+  function planValue() {
+    var el = form.querySelector('input[name="plan"]:checked');
+    return el && el.value === 'monthly' ? 'monthly' : 'lifetime';
+  }
+  function amountFor(plan) {
+    var q = quotes && quotes[plan];
+    return q && typeof q.amount === 'number' ? q.amount : PRICE[plan];
+  }
+  function renderPlans() {
+    document.getElementById('plan-m-amt').textContent = baht(amountFor('monthly'));
+    document.getElementById('plan-l-amt').textContent = baht(amountFor('lifetime'));
+    var qm = quotes && quotes.monthly, ql = quotes && quotes.lifetime;
+    if (qm && qm.kind === 'renew') {
+      document.getElementById('plan-m-title').textContent = 'ต่อรายเดือน';
+      document.getElementById('plan-m-note').textContent = 'ต่ออีก 30 วันจากวันหมดเดิม (จ่ายก่อนหมดไม่เสียวัน) คีย์เดิม';
+    }
+    if (ql && ql.kind === 'upgrade') {
+      document.getElementById('plan-l-title').textContent = 'เปลี่ยนเป็นซื้อขาด';
+      document.getElementById('plan-l-note').textContent = ql.credit > 0
+        ? 'หักเงินรายเดือนที่จ่ายไปแล้ว ' + baht(ql.credit) + ' (จากราคา ' + baht(ql.price) + ') ใช้ได้ตลอดไป อัปเดตฟรี 1 ปี คีย์เดิม'
+        : 'ใช้ได้ตลอดไป อัปเดตฟรี 1 ปี คีย์เดิม (พ้น 60 วันแรกของรายเดือนแล้ว จึงไม่มีส่วนหัก)';
+    }
+    document.getElementById('pay-total').innerHTML = 'ยอดที่ต้องโอน <b>' + baht(amountFor(planValue())) + '</b>';
+    var inplace = quotes && quotes[planValue()] && quotes[planValue()].kind !== 'new';
+    document.getElementById('slip-hint').textContent = inplace
+      ? 'สลิปส่งถึงผู้ดูแลทันที ตรวจยอดเงินเข้าแล้วปรับสิทธิ์ให้คีย์เดิม — แอปใช้ต่อได้เลย ไม่ต้องกรอกคีย์ใหม่'
+      : 'สลิปส่งถึงผู้ดูแลทันที ตรวจยอดเงินเข้าแล้วส่ง License Key ให้ทางแชทและอีเมล';
+  }
+  form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.addEventListener('change', renderPlans); });
+  // ?plan=monthly จากหน้าราคา/ลิงก์ตัวแทน
+  if (params.get('plan') === 'monthly') form.querySelector('input[name="plan"][value="monthly"]').checked = true;
+  renderPlans();
+
   if (ticket && mode === 'buy') {
     fetch('https://isybspjpolddloxxnsli.supabase.co/functions/v1/license/buy-prefill', {
       method: 'POST',
@@ -999,6 +1063,12 @@ footer a { color: inherit; }
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !d.data) return;
+        if (d.quotes) {
+          quotes = d.quotes;
+          // รายเดือนอยู่แล้ว → ตั้งต้นที่ "ต่อรายเดือน" (ลูกค้าเปลี่ยนเป็นซื้อขาดเองได้)
+          if (d.plan === 'monthly' && params.get('plan') !== 'lifetime') form.querySelector('input[name="plan"][value="monthly"]').checked = true;
+          renderPlans();
+        }
         // เพิ่งส่งไปจากเครื่องนี้ (หน้า "ส่งแล้ว") — ไม่ต้องเปิดฟอร์มทับ
         if (done.classList.contains('show')) return;
         ['first_name', 'last_name', 'owner_email', 'phone', 'contact_line', 'inbox_name'].forEach(function (k) {
@@ -1067,7 +1137,9 @@ footer a { color: inherit; }
       source: source,
       website: val('website'),
       ref: val('ref').toUpperCase(),
-      slip: mode === 'buy' ? slipData : ''
+      slip: mode === 'buy' ? slipData : '',
+      plan: mode === 'buy' ? planValue() : '',
+      t: mode === 'buy' ? ticket : ''
     };
 
     submit.disabled = true;
