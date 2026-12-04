@@ -469,12 +469,12 @@ footer a { color: inherit; }
 .mu-host { position: relative; isolation: isolate; }
 .mu-beam { pointer-events: none; position: absolute; inset: calc(var(--mu-bw, 2px) * -1); border-radius: inherit;
   border: var(--mu-bw, 2px) solid transparent;
-  -webkit-mask: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
-  -webkit-mask-clip: padding-box, border-box; -webkit-mask-composite: source-in, xor;
-  mask: linear-gradient(transparent, transparent), linear-gradient(#000, #000);
-  mask-clip: padding-box, border-box; mask-composite: intersect; }
+  -webkit-mask: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  -webkit-mask-clip: padding-box, border-box; -webkit-mask-composite: xor;
+  mask: linear-gradient(#000, #000), linear-gradient(#000, #000);
+  mask-clip: padding-box, border-box; mask-composite: exclude; }
 .mu-beam::after { content: ''; position: absolute; aspect-ratio: 1; width: 170px;
-  background: linear-gradient(to left, var(--primary), oklch(0.72 0.17 300), transparent);
+  background: linear-gradient(to left, oklch(0.80 0.15 75), oklch(0.66 0.20 330), transparent);
   offset-anchor: 90% 50%; offset-path: rect(0 auto auto 0 round 170px);
   animation: mu-beam 9s linear infinite; }
 @keyframes mu-beam { to { offset-distance: 100%; } }
