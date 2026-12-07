@@ -102,6 +102,22 @@ header.top { padding: 30px 0 4px; }
 h1.title { margin: 16px 0 6px; font-size: 30px; line-height: 1.28; font-weight: 700; }
 .lede { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 60ch; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+/* คลิปคู่มือ (ธ.ค. 2569) */
+.vids-box { margin: 18px 0 10px; }
+.vids-box h2 { font-size: 18px; margin: 0 0 4px; }
+.vids-box > p { margin: 0; color: var(--muted); font-size: 14px; }
+.vids { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.vid { display: flex; flex-direction: column; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; box-shadow: var(--shadow); }
+.vid:hover { border-color: var(--primary); }
+.vid .th { position: relative; aspect-ratio: 16 / 9; background: #0b1020; }
+.vid .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid .th .play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,0,0,.92); display: grid; place-items: center; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+.vid .th .play::after { content: ""; border-left: 17px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
+.vid .th .len { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,.78); color: #fff; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 6px; }
+.vid .tx { padding: 10px 14px 13px; font-size: 13px; color: var(--muted); }
+.vid .tx .ep { font-size: 12px; font-weight: 700; color: var(--primary); }
+.vid .tx b { display: block; font-size: 15px; color: var(--text); margin: 2px 0 3px; }
+.vids-more { display: inline-block; margin-top: 10px; font-weight: 700; font-size: 14px; color: var(--primary); text-decoration: none; }
 .chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 13px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 .chip b { color: var(--text); font-weight: 600; }
 
@@ -376,15 +392,15 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
           <a href="https://app.agent1hub.com/" data-path="/"><span class="ic">📘</span><span><b>คู่มือตั้งค่าฉบับเต็ม</b><span class="d">ตั้งค่าหลังเปิดแอปครั้งแรก ทีละขั้นพร้อมภาพ</span></span></a>
           <a href="https://app.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span><span><b>ขอคีย์ Google AI ฟรี</b><span class="d">ทางเลือกเสริม 10 ขั้น ราว 3 นาที</span></span></a>
           <a href="https://app.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span><span><b>เกมไลฟ์ใน LIVE Studio</b><span class="d">วางเกมไลฟ์ TikTok ครั้งแรก</span></span></a>
-          <a href="https://youtu.be/R81fnW4QpEs" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>คลิปเริ่มใช้งาน</b><span class="d">4 นาทีบน YouTube</span></span></a>
+          <a href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>คลิปคู่มือ 2 ตอน</b><span class="d">หน้าตาใหม่ (ธ.ค. 2569) บน YouTube</span></span></a>
         </div>
       </li>
       <li><a class="a1-link" href="https://app.agent1hub.com/agent" data-path="/agent">ตัวแทนขาย</a></li>
       <li><a class="a1-link" href="https://app.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy">สั่งซื้อ</a></li>
     </ul>
     <div class="a1-right">
-      <a class="a1-social" href="https://www.facebook.com/Agent1AI" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg></a>
-      <a class="a1-social" href="https://www.youtube.com/@Agent-1.system" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
+      <a class="a1-social" href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg></a>
+      <a class="a1-social" href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
       <a class="a1-cta" href="https://app.agent1hub.com/register?mode=trial">ทดลองฟรี 7 วัน</a>
       <button class="a1-burger" type="button" aria-label="เปิดเมนู" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
@@ -402,10 +418,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     <a class="row" href="https://app.agent1hub.com/" data-path="/"><span class="ic">📘</span>คู่มือตั้งค่าฉบับเต็ม</a>
     <a class="row" href="https://app.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span>ขอคีย์ Google AI ฟรี</a>
     <a class="row" href="https://app.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span>เกมไลฟ์ใน LIVE Studio</a>
-    <a class="row" href="https://youtu.be/R81fnW4QpEs" target="_blank" rel="noopener"><span class="ic">▶</span>คลิปเริ่มใช้งาน</a>
+    <a class="row" href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span>คลิปคู่มือ 2 ตอน</a>
     <div class="soc">
-      <a href="https://www.facebook.com/Agent1AI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg>Facebook</a>
-      <a href="https://www.youtube.com/@Agent-1.system" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>YouTube</a>
+      <a href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg>Facebook</a>
+      <a href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>YouTube</a>
     </div>
   </div>
 </nav>
@@ -429,9 +445,25 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     </div>
   </header>
 
+  <div class="vids-box" id="videos">
+    <h2>▶ ดูคลิปคู่มือก่อนก็ได้ (หน้าตาใหม่ ธ.ค. 2569)</h2>
+    <p>2 ตอน ตอนละไม่ถึง 3 นาที ดูตามลำดับ</p>
+    <div class="vids">
+      <a class="vid" href="https://youtu.be/CE7_FChZRWA" target="_blank" rel="noopener">
+        <div class="th"><img src="https://i.ytimg.com/vi/CE7_FChZRWA/maxresdefault.jpg" loading="lazy" alt="ก่อนใช้ Agent-1 ต้องเตรียมอะไร"><span class="play" aria-hidden="true"></span><span class="len">2:38</span></div>
+        <div class="tx"><span class="ep">ตอนที่ 1</span><b>ก่อนใช้ Agent-1 ต้องเตรียมอะไร</b>สเปคคอม · ต้องเปิดคอมไว้ไหม · ใช้แค่ ChatGPT Plus + Meta AI (ฟรี) ไม่ต้องขอคีย์ API</div>
+      </a>
+      <a class="vid" href="https://youtu.be/ckCopT9IXK8" target="_blank" rel="noopener">
+        <div class="th"><img src="https://i.ytimg.com/vi/ckCopT9IXK8/maxresdefault.jpg" loading="lazy" alt="ใช้ Agent-1 ได้ 3 ทาง"><span class="play" aria-hidden="true"></span><span class="len">2:59</span></div>
+        <div class="tx"><span class="ep">ตอนที่ 2</span><b>ใช้ Agent-1 ได้ 3 ทาง</b>ให้ AI ดูแลทั้งช่อง · ทำทีละคลิป เลือกแบบจากภาพ · ตัดต่อคลิปที่ถ่ายเอง</div>
+      </a>
+    </div>
+    <a class="vids-more" href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener">ดูทั้งเพลย์ลิสต์บน YouTube →</a>
+  </div>
+
   <section class="tut" id="video">
     <div class="tut-head">
-      <b>ดูคลิปสอนก่อน · 7 นาที</b>
+      <b>คลิปสอนละเอียด (หน้าตาเดิม) · 7 นาที</b>
       <span>ทุกขั้นตั้งแต่ลงทะเบียน จนคลิปแรกโพสต์ขึ้นช่อง — กดหัวข้อด้านล่างเพื่อข้ามไปขั้นที่ต้องการ</span>
     </div>
     <video controls preload="metadata" playsinline poster="https://app.agent1hub.com/media/agent1-tutorial-poster.jpg" src="https://app.agent1hub.com/media/agent1-tutorial.mp4"></video>
@@ -1079,83 +1111,83 @@ document.querySelectorAll('.tut').forEach(function (box) {
 <!-- a1-shell:start -->
 <script>window.A1_CFG = {"gradient":"h1.title","spot":".card, .step, details.more","reveal":"section"};</script>
 <script>
-/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
-(function () {
-  try {
-    var doc = document, root = doc.documentElement;
-    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
-
-    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
-    var tone = function () {
-      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
-      var bg = getComputedStyle(doc.body).backgroundColor;
-      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
-      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
-      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
-      var c = cx.getImageData(0, 0, 1, 1).data;
-      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
-      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
-    };
-    tone();
-    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
-
-    /* ไฮไลต์หน้าปัจจุบัน */
-    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
-    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
-    var mode = new URLSearchParams(location.search).get('mode');
-    q('.a1-nav [data-path]').forEach(function (a) {
-      if (a.getAttribute('data-path') !== path) return;
-      var m = a.getAttribute('data-mode');
-      if (m && mode && m !== mode) return;
-      a.setAttribute('aria-current', 'page');
-    });
-
-    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
-    var nav = doc.querySelector('.a1-nav');
-    if (nav) {
-      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
-      var burger = nav.querySelector('.a1-burger');
-      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      if (dropBtn) {
-        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
-        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
-        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
-      }
-      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
-      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
-    }
-
-    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
-    var cfg = window.A1_CFG || {};
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    q(cfg.dots).forEach(function (el) {
-      el.classList.add('mu-host');
-      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
-    });
-    q(cfg.beam).forEach(function (el) {
-      el.classList.add('mu-host');
-      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
-      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
-      el.appendChild(b);
-    });
-    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
-    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
-    q(cfg.spot).forEach(function (el) {
-      el.classList.add('mu-spot');
-      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
-    });
-    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
-      q(cfg.reveal).forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
-        el.classList.add('mu-reveal'); io.observe(el);
-      });
-      root.classList.add('mu-on');
-    }
-  } catch (e) { /* ตกแต่งอย่างเดียว */ }
+/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
+(function () {
+  try {
+    var doc = document, root = doc.documentElement;
+    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
+
+    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
+    var tone = function () {
+      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
+      var bg = getComputedStyle(doc.body).backgroundColor;
+      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
+      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
+      var c = cx.getImageData(0, 0, 1, 1).data;
+      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
+    };
+    tone();
+    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
+
+    /* ไฮไลต์หน้าปัจจุบัน */
+    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
+    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+    var mode = new URLSearchParams(location.search).get('mode');
+    q('.a1-nav [data-path]').forEach(function (a) {
+      if (a.getAttribute('data-path') !== path) return;
+      var m = a.getAttribute('data-mode');
+      if (m && mode && m !== mode) return;
+      a.setAttribute('aria-current', 'page');
+    });
+
+    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
+    var nav = doc.querySelector('.a1-nav');
+    if (nav) {
+      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
+      var burger = nav.querySelector('.a1-burger');
+      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      if (dropBtn) {
+        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
+        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
+        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
+      }
+      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
+      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
+    }
+
+    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
+    var cfg = window.A1_CFG || {};
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    q(cfg.dots).forEach(function (el) {
+      el.classList.add('mu-host');
+      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
+    });
+    q(cfg.beam).forEach(function (el) {
+      el.classList.add('mu-host');
+      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
+      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
+      el.appendChild(b);
+    });
+    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
+    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
+    q(cfg.spot).forEach(function (el) {
+      el.classList.add('mu-spot');
+      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
+    });
+    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
+      q(cfg.reveal).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
+        el.classList.add('mu-reveal'); io.observe(el);
+      });
+      root.classList.add('mu-on');
+    }
+  } catch (e) { /* ตกแต่งอย่างเดียว */ }
 })();
 </script>
 <!-- a1-shell:end -->
