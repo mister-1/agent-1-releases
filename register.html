@@ -602,6 +602,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       <span><b>Agent-1</b><small>AI Automation Platform</small></span>
     </a>
     <ul class="a1-links">
+      <li><a class="a1-link" href="https://www.agent1hub.com/">หน้าหลัก</a></li>
       <li><a class="a1-link" href="https://app.agent1hub.com/start" data-path="/start">เริ่มใช้งาน</a></li>
       <li><a class="a1-link" href="https://app.agent1hub.com/price" data-path="/price">ราคา</a></li>
       <li class="a1-drop">
@@ -629,6 +630,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     </div>
   </div>
   <div class="a1-sheet">
+    <a class="row" href="https://www.agent1hub.com/"><span class="ic">🏠</span>หน้าหลัก Agent-1 Hub</a>
     <a class="row" href="https://app.agent1hub.com/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
     <a class="row" href="https://app.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
     <a class="row" href="https://app.agent1hub.com/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
@@ -1517,83 +1519,83 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 <!-- a1-shell:start -->
 <script>window.A1_CFG = {"dots":".wrap","beam":"#form, #trial-done","shimmer":"#submit, #trial-copy","gradient":".masthead h1","spot":".mode, #trial-done, #done"};</script>
 <script>
-/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
-(function () {
-  try {
-    var doc = document, root = doc.documentElement;
-    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
-
-    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
-    var tone = function () {
-      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
-      var bg = getComputedStyle(doc.body).backgroundColor;
-      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
-      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
-      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
-      var c = cx.getImageData(0, 0, 1, 1).data;
-      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
-      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
-    };
-    tone();
-    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
-
-    /* ไฮไลต์หน้าปัจจุบัน */
-    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
-    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
-    var mode = new URLSearchParams(location.search).get('mode');
-    q('.a1-nav [data-path]').forEach(function (a) {
-      if (a.getAttribute('data-path') !== path) return;
-      var m = a.getAttribute('data-mode');
-      if (m && mode && m !== mode) return;
-      a.setAttribute('aria-current', 'page');
-    });
-
-    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
-    var nav = doc.querySelector('.a1-nav');
-    if (nav) {
-      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
-      var burger = nav.querySelector('.a1-burger');
-      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      if (dropBtn) {
-        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
-        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
-        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
-      }
-      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
-      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
-    }
-
-    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
-    var cfg = window.A1_CFG || {};
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    q(cfg.dots).forEach(function (el) {
-      el.classList.add('mu-host');
-      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
-    });
-    q(cfg.beam).forEach(function (el) {
-      el.classList.add('mu-host');
-      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
-      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
-      el.appendChild(b);
-    });
-    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
-    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
-    q(cfg.spot).forEach(function (el) {
-      el.classList.add('mu-spot');
-      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
-    });
-    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
-      q(cfg.reveal).forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
-        el.classList.add('mu-reveal'); io.observe(el);
-      });
-      root.classList.add('mu-on');
-    }
-  } catch (e) { /* ตกแต่งอย่างเดียว */ }
+/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
+(function () {
+  try {
+    var doc = document, root = doc.documentElement;
+    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
+
+    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
+    var tone = function () {
+      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
+      var bg = getComputedStyle(doc.body).backgroundColor;
+      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
+      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
+      var c = cx.getImageData(0, 0, 1, 1).data;
+      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
+    };
+    tone();
+    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
+
+    /* ไฮไลต์หน้าปัจจุบัน */
+    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
+    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+    var mode = new URLSearchParams(location.search).get('mode');
+    q('.a1-nav [data-path]').forEach(function (a) {
+      if (a.getAttribute('data-path') !== path) return;
+      var m = a.getAttribute('data-mode');
+      if (m && mode && m !== mode) return;
+      a.setAttribute('aria-current', 'page');
+    });
+
+    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
+    var nav = doc.querySelector('.a1-nav');
+    if (nav) {
+      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
+      var burger = nav.querySelector('.a1-burger');
+      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      if (dropBtn) {
+        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
+        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
+        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
+      }
+      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
+      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
+    }
+
+    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
+    var cfg = window.A1_CFG || {};
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    q(cfg.dots).forEach(function (el) {
+      el.classList.add('mu-host');
+      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
+    });
+    q(cfg.beam).forEach(function (el) {
+      el.classList.add('mu-host');
+      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
+      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
+      el.appendChild(b);
+    });
+    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
+    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
+    q(cfg.spot).forEach(function (el) {
+      el.classList.add('mu-spot');
+      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
+    });
+    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
+      q(cfg.reveal).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
+        el.classList.add('mu-reveal'); io.observe(el);
+      });
+      root.classList.add('mu-on');
+    }
+  } catch (e) { /* ตกแต่งอย่างเดียว */ }
 })();
 </script>
 <!-- a1-shell:end -->
