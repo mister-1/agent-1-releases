@@ -2,12 +2,12 @@
 <html lang="th">
 <head>
 <script>
-  /* ย้ายโดเมน (5 ธ.ค. 2569): ลิงก์เก่า agent1-app.pages.dev ที่แจกไปแล้วยังใช้ได้ — ส่งต่อไป app.agent1hub.com ทางเดิม + พารามิเตอร์เดิม
+  /* ย้ายโดเมน (5 ธ.ค. 2569): ลิงก์เก่า agent1-app.pages.dev ที่แจกไปแล้วยังใช้ได้ — ส่งต่อไป agent1.agent1hub.com ทางเดิม + พารามิเตอร์เดิม
      รหัสตัวแทนที่จำไว้ในโดเมนเก่า (a1_ref) ติดไปกับหน้าสมัคร/ราคาด้วย ตัวแทนจะได้ไม่เสียลูกค้า · ลิงก์ preview (*.agent1-app.pages.dev) ไม่ส่งต่อ */
   (function () {
     if (location.hostname !== 'agent1-app.pages.dev') return;
     var u = new URL(location.href);
-    u.hostname = 'app.agent1hub.com';
+    u.hostname = 'agent1.agent1hub.com';
     try {
       var saved = JSON.parse(localStorage.getItem('a1_ref') || 'null');
       if (saved && saved.code && !u.searchParams.get('ref') && /^\/(register|price)/.test(u.pathname)) u.searchParams.set('ref', saved.code);
@@ -254,33 +254,33 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 <!-- a1-shell:start -->
 <nav class="a1-nav" aria-label="เมนูหลัก">
   <div class="a1-nav-in">
-    <a class="a1-logo" href="https://app.agent1hub.com/start" aria-label="Agent-1 หน้าแรก">
-      <img src="https://app.agent1hub.com/media/brand/icon-192.png" alt="" width="32" height="32">
+    <a class="a1-logo" href="https://agent1.agent1hub.com/start" aria-label="Agent-1 หน้าแรก">
+      <img src="https://agent1.agent1hub.com/media/brand/icon-192.png" alt="" width="32" height="32">
       <span><b>Agent-1</b><small>AI Automation Platform</small></span>
     </a>
     <ul class="a1-links">
       <li><a class="a1-link" href="https://www.agent1hub.com/">หน้าหลัก</a></li>
-      <li><a class="a1-link" href="https://app.agent1hub.com/start" data-path="/start">เริ่มใช้งาน</a></li>
-      <li><a class="a1-link" href="https://app.agent1hub.com/price" data-path="/price">ราคา</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/start" data-path="/start">เริ่มใช้งาน</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/price" data-path="/price">ราคา</a></li>
       <li class="a1-drop">
         <button type="button" aria-expanded="false" aria-haspopup="true">คู่มือ
           <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div class="a1-menu" role="menu">
-          <a href="https://app.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span><span><b>ติดตั้งครั้งแรก</b><span class="d">ดาวน์โหลด · ปลดล็อก Windows/Mac · กรอกคีย์</span></span></a>
-          <a href="https://app.agent1hub.com/" data-path="/"><span class="ic">📘</span><span><b>คู่มือตั้งค่าฉบับเต็ม</b><span class="d">ตั้งค่าหลังเปิดแอปครั้งแรก ทีละขั้นพร้อมภาพ</span></span></a>
-          <a href="https://app.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span><span><b>ขอคีย์ Google AI ฟรี</b><span class="d">ทางเลือกเสริม 10 ขั้น ราว 3 นาที</span></span></a>
-          <a href="https://app.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span><span><b>เกมไลฟ์ใน LIVE Studio</b><span class="d">วางเกมไลฟ์ TikTok ครั้งแรก</span></span></a>
+          <a href="https://agent1.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span><span><b>ติดตั้งครั้งแรก</b><span class="d">ดาวน์โหลด · ปลดล็อก Windows/Mac · กรอกคีย์</span></span></a>
+          <a href="https://agent1.agent1hub.com/" data-path="/"><span class="ic">📘</span><span><b>คู่มือตั้งค่าฉบับเต็ม</b><span class="d">ตั้งค่าหลังเปิดแอปครั้งแรก ทีละขั้นพร้อมภาพ</span></span></a>
+          <a href="https://agent1.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span><span><b>ขอคีย์ Google AI ฟรี</b><span class="d">ทางเลือกเสริม 10 ขั้น ราว 3 นาที</span></span></a>
+          <a href="https://agent1.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span><span><b>เกมไลฟ์ใน LIVE Studio</b><span class="d">วางเกมไลฟ์ TikTok ครั้งแรก</span></span></a>
           <a href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>คลิปคู่มือ 2 ตอน</b><span class="d">หน้าตาใหม่ (ธ.ค. 2569) บน YouTube</span></span></a>
         </div>
       </li>
-      <li><a class="a1-link" href="https://app.agent1hub.com/agent" data-path="/agent">ตัวแทนขาย</a></li>
-      <li><a class="a1-link" href="https://app.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy">สั่งซื้อ</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/agent" data-path="/agent">ตัวแทนขาย</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy">สั่งซื้อ</a></li>
     </ul>
     <div class="a1-right">
       <a class="a1-social" href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg></a>
       <a class="a1-social" href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
-      <a class="a1-cta" href="https://app.agent1hub.com/register?mode=trial">ทดลองฟรี 7 วัน</a>
+      <a class="a1-cta" href="https://agent1.agent1hub.com/register?mode=trial">ทดลองฟรี 7 วัน</a>
       <button class="a1-burger" type="button" aria-label="เปิดเมนู" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
       </button>
@@ -288,16 +288,16 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   </div>
   <div class="a1-sheet">
     <a class="row" href="https://www.agent1hub.com/"><span class="ic">🏠</span>หน้าหลัก Agent-1 Hub</a>
-    <a class="row" href="https://app.agent1hub.com/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
-    <a class="row" href="https://app.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
-    <a class="row" href="https://app.agent1hub.com/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
-    <a class="row" href="https://app.agent1hub.com/agent" data-path="/agent"><span class="ic">🤝</span>สมัครตัวแทนขาย</a>
+    <a class="row" href="https://agent1.agent1hub.com/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
+    <a class="row" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
+    <a class="row" href="https://agent1.agent1hub.com/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
+    <a class="row" href="https://agent1.agent1hub.com/agent" data-path="/agent"><span class="ic">🤝</span>สมัครตัวแทนขาย</a>
     <p>คู่มือ</p>
-    <a class="row" href="https://app.agent1hub.com/start" data-path="/start"><span class="ic">🚀</span>เริ่มใช้งานใน 10 นาที</a>
-    <a class="row" href="https://app.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span>ติดตั้งครั้งแรก</a>
-    <a class="row" href="https://app.agent1hub.com/" data-path="/"><span class="ic">📘</span>คู่มือตั้งค่าฉบับเต็ม</a>
-    <a class="row" href="https://app.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span>ขอคีย์ Google AI ฟรี</a>
-    <a class="row" href="https://app.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span>เกมไลฟ์ใน LIVE Studio</a>
+    <a class="row" href="https://agent1.agent1hub.com/start" data-path="/start"><span class="ic">🚀</span>เริ่มใช้งานใน 10 นาที</a>
+    <a class="row" href="https://agent1.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span>ติดตั้งครั้งแรก</a>
+    <a class="row" href="https://agent1.agent1hub.com/" data-path="/"><span class="ic">📘</span>คู่มือตั้งค่าฉบับเต็ม</a>
+    <a class="row" href="https://agent1.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span>ขอคีย์ Google AI ฟรี</a>
+    <a class="row" href="https://agent1.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span>เกมไลฟ์ใน LIVE Studio</a>
     <a class="row" href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span>คลิปคู่มือ 2 ตอน</a>
     <div class="soc">
       <a href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg>Facebook</a>
