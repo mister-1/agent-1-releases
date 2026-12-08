@@ -425,6 +425,8 @@ body:not(.trial) .trial-only { display: none !important; }
 .coupon label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 .coupon-row { display: flex; gap: 8px; }
 .coupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+/* .btn ตั้ง width:100% ไว้ — ในแถวนี้ต้องให้ปุ่มกว้างตามข้อความ ไม่งั้นมันกินที่จนช่องกรอกเหลือนิดเดียว */
+.coupon-row .btn { width: auto; flex: 0 0 auto; padding-left: 22px; padding-right: 22px; }
 .coupon-msg { margin: 6px 0 0; font-size: 14px; }
 .coupon-msg.ok { color: var(--ok); }
 .coupon-msg.bad { color: var(--danger); }
