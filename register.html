@@ -15,6 +15,8 @@
     location.replace(u.toString());
   })();
 </script>
+<!-- สมัครด้วย Google / Microsoft — ต้องโหลดก่อนสคริปต์อื่น (คืน ?ref= ?product= หลังกลับจากหน้าล็อกอิน) -->
+<script src="/social-signin.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent-1 — ลงทะเบียนขอ License Key</title>
@@ -1061,6 +1063,9 @@ window.A1HubCheckout = function (product, qs) {
         '<span><a href="https://lin.ee/WJRH3Jf" target="_blank" rel="noopener">ติดต่อทีมงานทาง LINE</a></span>' +
       '</footer>';
 
+    // ปุ่มสมัครด้วย Google / Microsoft — เติมชื่อ/อีเมลให้ ลูกค้ากรอกแค่เบอร์กับ LINE (docs/social-signin.js)
+    if (window.A1Social) window.A1Social.mount($('hc-first').closest('fieldset'), { first: 'hc-first', last: 'hc-last', email: 'hc-email', focus: 'hc-phone' });
+
     /* ── โหมด ทดลอง / ซื้อ ── */
     function setMode(m) {
       mode = m;
@@ -1288,6 +1293,9 @@ window.A1HubCheckout = function (product, qs) {
   var submit = document.getElementById('submit');
   var modal = document.getElementById('modal');
   var source = (new URLSearchParams(location.search).get('src') || '').slice(0, 40);
+
+  // ปุ่มสมัครด้วย Google / Microsoft — เติมชื่อ/อีเมลให้ ลูกค้ากรอกแค่เบอร์กับ LINE (docs/social-signin.js)
+  if (window.A1Social) window.A1Social.mount(document.getElementById('first_name').closest('fieldset'), { first: 'first_name', last: 'last_name', email: 'owner_email', focus: 'phone' });
 
   /*
    * รหัสตัวแทน (14 พ.ย. 2569) — ลิงก์ ?ref=CODE ที่ตัวแทนแจก จำไว้ 60 วัน ลูกค้าที่กดลิงก์วันนี้แล้วกลับมากรอกพรุ่งนี้ยังนับให้ตัวแทน
