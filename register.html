@@ -384,6 +384,7 @@ body:not(.trial) .trial-only { display: none !important; }
   background: #fff; border: 1px solid var(--line-soft); padding: 9px 11px; box-sizing: border-box;
 }
 .bank .logo img { width: 100%; height: auto; display: block; }
+.bank [hidden] { display: none !important; }
 .bank .who { font-size: 13px; color: var(--muted); line-height: 1.55; }
 .bank .who b { color: var(--text); font-size: 14.5px; }
 .acct { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
@@ -424,8 +425,6 @@ body:not(.trial) .trial-only { display: none !important; }
 .coupon label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
 .coupon-row { display: flex; gap: 8px; }
 .coupon-row input { flex: 1; min-width: 0; text-transform: uppercase; }
-/* .btn ตั้ง width:100% ไว้ — ในแถวนี้ต้องให้ปุ่มกว้างตามข้อความ ไม่งั้นมันกินที่จนช่องกรอกเหลือนิดเดียว */
-.coupon-row .btn { width: auto; flex: 0 0 auto; padding-left: 22px; padding-right: 22px; }
 .coupon-msg { margin: 6px 0 0; font-size: 14px; }
 .coupon-msg.ok { color: var(--ok); }
 .coupon-msg.bad { color: var(--danger); }
@@ -768,11 +767,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
         </div>
         <p class="pay-total" id="pay-total">ยอดที่ต้องโอน <b>1,888 บาท</b></p>
         <div class="bank">
-          <div class="logo"><img src="https://agent1.agent1hub.com/media/brand/ttb.png" alt="ttb" width="360" height="180"></div>
-          <div class="who"><b><span style="white-space:nowrap">ธนาคารทหารไทยธนชาต</span> (ttb)</b><br>ชื่อบัญชี <span style="white-space:nowrap">นายสิทธิโชค ตั้งทรัพยากร</span></div>
+          <!-- บัญชีรับโอนมาจากตาราง products (หน้าแอดมิน แท็บ "โปรแกรมและโปรโมชั่น") ผ่าน /license/pricing → bank — ไม่ฝังเลขบัญชีในหน้านี้ (8 ธ.ค. 2569) -->
+          <div class="logo" id="bank-logo" hidden><img src="https://agent1.agent1hub.com/media/brand/ttb.png" alt="ttb" width="360" height="180"></div>
+          <div class="who"><b id="bank-name">กำลังโหลดเลขบัญชี…</b><br><span id="bank-holder-row" hidden>ชื่อบัญชี <span id="bank-holder" style="white-space:nowrap"></span></span></div>
           <div class="acct">
-            <code id="acct-no" aria-label="เลขที่บัญชี 460-2-25077-3">460-2-25077-3</code>
-            <button class="btn" type="button" id="acct-copy">คัดลอกเลขบัญชี</button>
+            <code id="acct-no" aria-label="เลขที่บัญชี">—</code>
+            <button class="btn" type="button" id="acct-copy" disabled>คัดลอกเลขบัญชี</button>
           </div>
         </div>
         <div class="field">
@@ -998,8 +998,25 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
    * ชำระเงิน (16 พ.ย. 2569) — ปุ่มคัดลอกเลขบัญชีเป็นตัวเลขติดกัน 10 หลัก (แอปธนาคารวางได้ทันที ไม่ต้องลบขีด)
    * สลิป: อ่านเป็น data URL ส่งไปกับฟอร์ม · รูปใหญ่ย่อเหลือด้านยาว 2000px ก่อน (QR ยังอ่านได้ ส่งเร็วบนมือถือ)
    */
-  var ACCOUNT_DIGITS = '4602250773';
+  // เลขบัญชีเติมจาก /license/pricing → bank (showBank ด้านล่าง) — ยังไม่มา = ปุ่มคัดลอกกดไม่ได้
+  var ACCOUNT_DIGITS = '';
   var acctCopy = document.getElementById('acct-copy');
+  function showBank(b) {
+    var nameEl = document.getElementById('bank-name');
+    if (!b || !b.accountNo) {
+      nameEl.textContent = 'โหลดเลขบัญชีไม่ได้ — รีเฟรชหน้านี้ หรือทักผู้ดูแลในกลุ่ม LINE';
+      return;
+    }
+    ACCOUNT_DIGITS = String(b.accountNo).replace(/\D/g, '');
+    nameEl.textContent = b.name || 'บัญชีธนาคาร';
+    document.getElementById('bank-holder').textContent = b.accountName || '';
+    document.getElementById('bank-holder-row').hidden = !b.accountName;
+    document.getElementById('bank-logo').hidden = !/ttb|ทหารไทย/i.test(b.name || '');
+    var no = document.getElementById('acct-no');
+    no.textContent = b.accountNo;
+    no.setAttribute('aria-label', 'เลขที่บัญชี ' + b.accountNo);
+    acctCopy.disabled = false;
+  }
   acctCopy.addEventListener('click', function () {
     function ok() {
       acctCopy.textContent = '✓ คัดลอกแล้ว ' + ACCOUNT_DIGITS;
@@ -1296,6 +1313,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   form.querySelectorAll('input[name="plan"]').forEach(function (r) { r.addEventListener('change', renderPlans); });
   // ราคาปัจจุบันจากคลาวด์ (แอดมินต่อ/ปิดโปรได้) — ใบเสนอราคาของลูกค้าจากแอป (quotes) ชนะเสมอ
   fetch('https://isybspjpolddloxxnsli.supabase.co/functions/v1/license/pricing').then(function (r) { return r.json(); }).then(function (d) {
+    showBank(d && d.bank);
     if (!d || !d.ok || !(d.monthly > 0) || !(d.lifetime > 0)) return;
     PRICE.promo = d.promo_active === true;
     PRICE.monthlyRegular = d.monthly;
@@ -1307,7 +1325,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     var lp = (d.promos || []).filter(function (x) { return x.plan === 'lifetime_ma' && x.audience !== 'renewal' && x.price === PRICE.lifetime; })[0];
     PRICE.lifetimePromo = PRICE.lifetime < d.lifetime ? ((lp && lp.name) || 'โปร') : null;
     renderPlans();
-  }).catch(function () { /* ใช้ค่าสำรอง */ });
+  }).catch(function () { showBank(null); /* ราคาใช้ค่าสำรอง · เลขบัญชีไม่มีค่าสำรอง (กันโชว์บัญชีเก่า) */ });
 
   /* โค้ดส่วนลด — ถามเซิร์ฟเวอร์ (ราคาจริงของลูกค้าคนนี้ + เหตุผลถ้าใช้ไม่ได้) */
   var couponInput = document.getElementById('coupon');
@@ -1521,83 +1539,83 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 <!-- a1-shell:start -->
 <script>window.A1_CFG = {"dots":".wrap","beam":"#form, #trial-done","shimmer":"#submit, #trial-copy","gradient":".masthead h1","spot":".mode, #trial-done, #done"};</script>
 <script>
-/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
-(function () {
-  try {
-    var doc = document, root = doc.documentElement;
-    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
-
-    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
-    var tone = function () {
-      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
-      var bg = getComputedStyle(doc.body).backgroundColor;
-      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
-      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
-      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
-      var c = cx.getImageData(0, 0, 1, 1).data;
-      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
-      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
-    };
-    tone();
-    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
-
-    /* ไฮไลต์หน้าปัจจุบัน */
-    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
-    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
-    var mode = new URLSearchParams(location.search).get('mode');
-    q('.a1-nav [data-path]').forEach(function (a) {
-      if (a.getAttribute('data-path') !== path) return;
-      var m = a.getAttribute('data-mode');
-      if (m && mode && m !== mode) return;
-      a.setAttribute('aria-current', 'page');
-    });
-
-    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
-    var nav = doc.querySelector('.a1-nav');
-    if (nav) {
-      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
-      var burger = nav.querySelector('.a1-burger');
-      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
-      if (dropBtn) {
-        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
-        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
-        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
-      }
-      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
-      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
-      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
-    }
-
-    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
-    var cfg = window.A1_CFG || {};
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    q(cfg.dots).forEach(function (el) {
-      el.classList.add('mu-host');
-      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
-    });
-    q(cfg.beam).forEach(function (el) {
-      el.classList.add('mu-host');
-      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
-      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
-      el.appendChild(b);
-    });
-    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
-    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
-    q(cfg.spot).forEach(function (el) {
-      el.classList.add('mu-spot');
-      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
-    });
-    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
-      q(cfg.reveal).forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
-        el.classList.add('mu-reveal'); io.observe(el);
-      });
-      root.classList.add('mu-on');
-    }
-  } catch (e) { /* ตกแต่งอย่างเดียว */ }
+/* a1-shell — เมนูบน + เอฟเฟกต์แบบ Magic UI · ตกแต่งอย่างเดียว ถ้าพังหน้ายังใช้งานได้ครบ */
+(function () {
+  try {
+    var doc = document, root = doc.documentElement;
+    var q = function (s) { return s ? Array.prototype.slice.call(doc.querySelectorAll(s)) : []; };
+
+    /* พื้นหน้ามืดหรือสว่าง (ดูสีจริงของ body ไม่เดาจากระบบ) → แถบเมนูเปลี่ยนโทนตาม */
+    var tone = function () {
+      // สีอาจมาเป็น oklch()/color() — วาดลงผืนผ้าใบ 1 จุดแล้วอ่านค่า RGB จริง
+      var bg = getComputedStyle(doc.body).backgroundColor;
+      if (/^rgba?\(0, 0, 0, 0\)$|transparent/.test(bg)) bg = getComputedStyle(root).backgroundColor;
+      var cv = doc.createElement('canvas'); cv.width = cv.height = 1;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, 1, 1); cx.fillStyle = bg; cx.fillRect(0, 0, 1, 1);
+      var c = cx.getImageData(0, 0, 1, 1).data;
+      var lum = (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+      if (lum < 0.45) root.setAttribute('data-a1-dark', ''); else root.removeAttribute('data-a1-dark');
+    };
+    tone();
+    if (window.matchMedia) { var mm = matchMedia('(prefers-color-scheme: dark)'); (mm.addEventListener ? mm.addEventListener('change', tone) : mm.addListener(tone)); }
+
+    /* ไฮไลต์หน้าปัจจุบัน */
+    var path = location.pathname.replace(/\/index(\.html)?$/, '/').replace(/\.html$/, '').replace(/^\/agent-1-releases/, '').replace(/\/getting-started$/, '/') || '/';
+    if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+    var mode = new URLSearchParams(location.search).get('mode');
+    q('.a1-nav [data-path]').forEach(function (a) {
+      if (a.getAttribute('data-path') !== path) return;
+      var m = a.getAttribute('data-mode');
+      if (m && mode && m !== mode) return;
+      a.setAttribute('aria-current', 'page');
+    });
+
+    /* เมนูคู่มือ (จอใหญ่) + แผ่นเมนูมือถือ */
+    var nav = doc.querySelector('.a1-nav');
+    if (nav) {
+      var drop = nav.querySelector('.a1-drop'), dropBtn = drop && drop.querySelector('button');
+      var burger = nav.querySelector('.a1-burger');
+      var setDrop = function (on) { if (!drop) return; drop.classList.toggle('open', on); dropBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      var setSheet = function (on) { nav.classList.toggle('open', on); burger.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      if (dropBtn) {
+        dropBtn.addEventListener('click', function (e) { e.stopPropagation(); setDrop(!drop.classList.contains('open')); });
+        drop.addEventListener('mouseenter', function () { if (matchMedia('(hover: hover)').matches) setDrop(true); });
+        drop.addEventListener('mouseleave', function () { if (matchMedia('(hover: hover)').matches) setDrop(false); });
+      }
+      if (burger) burger.addEventListener('click', function (e) { e.stopPropagation(); setSheet(!nav.classList.contains('open')); });
+      doc.addEventListener('click', function (e) { if (!nav.contains(e.target)) { setDrop(false); setSheet(false); } });
+      doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrop(false); setSheet(false); } });
+    }
+
+    /* เอฟเฟกต์ตาม window.A1_CFG ของแต่ละหน้า (ตั้งใน scripts/web-shell.mjs) */
+    var cfg = window.A1_CFG || {};
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    q(cfg.dots).forEach(function (el) {
+      el.classList.add('mu-host');
+      var d = doc.createElement('div'); d.className = 'mu-dots'; d.setAttribute('aria-hidden', 'true'); el.insertBefore(d, el.firstChild);
+    });
+    q(cfg.beam).forEach(function (el) {
+      el.classList.add('mu-host');
+      var b = doc.createElement('div'); b.className = 'mu-beam'; b.setAttribute('aria-hidden', 'true');
+      b.style.setProperty('--mu-bw', (parseFloat(getComputedStyle(el).borderTopWidth) || 1) + 'px');
+      el.appendChild(b);
+    });
+    q(cfg.shimmer).forEach(function (el) { el.classList.add('mu-shimmer'); });
+    q(cfg.gradient).forEach(function (el) { el.classList.add('mu-gradient-text'); });
+    q(cfg.spot).forEach(function (el) {
+      el.classList.add('mu-spot');
+      el.addEventListener('mousemove', function (e) { var r = el.getBoundingClientRect(); el.style.setProperty('--mu-x', (e.clientX - r.left) + 'px'); el.style.setProperty('--mu-y', (e.clientY - r.top) + 'px'); });
+    });
+    if (!reduce && 'IntersectionObserver' in window && cfg.reveal) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('mu-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -6% 0px' });
+      q(cfg.reveal).forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) return; // อยู่ในจอแล้ว ไม่ซ่อนให้กระพริบ
+        el.classList.add('mu-reveal'); io.observe(el);
+      });
+      root.classList.add('mu-on');
+    }
+  } catch (e) { /* ตกแต่งอย่างเดียว */ }
 })();
 </script>
 <!-- a1-shell:end -->
