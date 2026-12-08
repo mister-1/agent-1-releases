@@ -593,6 +593,16 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 @media print { .a1-nav, .a1-aurora, .mu-dots, .mu-beam { display: none !important; } }
 /* เฉพาะหน้านี้ */
 .brand .brand-bar { display: none; } .brand .cover { border-radius: 18px; }
+/* หน้าสั่งซื้อกลางของโปรแกรมอื่นใน Agent-1 Hub (?product=) — ใช้ชิ้นส่วนหน้าตาชุดเดียวกับฟอร์ม Agent-1 */
+.hubco { display: flex; flex-direction: column; gap: 22px; }
+.hubco.hc-is-trial .hc-buy { display: none !important; }
+.hc-brand { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-soft); }
+.hc-brand img { width: 56px; height: 56px; border-radius: 14px; flex: none; }
+.hc-brand b { display: block; font-size: 20px; font-weight: 800; }
+.hc-brand span { display: block; font-size: 13.5px; color: var(--muted); }
+.hc-brand a { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+@media (max-width: 480px) { .hc-brand a { display: none; } }
+.slip-drop.has .big { display: none; }
 /* a1-shell:end */
 </style>
 </head>
@@ -884,46 +894,383 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 </div>
 
 <script>
+/*
+ * หน้าสั่งซื้อกลางของ Agent-1 Hub (ผู้ใช้สั่ง 8 ธ.ค. 2569: "รวมอยู่ที่เดียวกัน ไม่ต้องแยกของใครของมัน")
+ * /register?product=<id>&mode=trial|buy&ref=<CODE> — ทุกโปรแกรมนอกจาก Agent-1 ใช้หน้านี้หน้าเดียว หน้าตาชุดเดียวกับ Agent-1
+ *
+ * - ไม่มี product หรือ product=agent1 = ไม่เข้ามาที่นี่เลย (ฟอร์ม Agent-1 เดิมทุกอย่าง)
+ * - ส่งเข้า /hub/<product>/trial · /buy (ตัวเดียวกับที่ฟอร์มในแอป 1Pocket ใช้) — ข้อมูลราคา/บัญชีจาก /hub/<product>/config
+ * - รหัสตัวแทน: ?ref= ในลิงก์ (ล็อกช่อง) → จำไว้ 60 วันในคีย์เดียวกับฟอร์ม Agent-1 (a1_ref) · ส่งไปเป็น ref_code ให้ Hub ผูกตัวแทน
+ * - ได้คีย์แล้ว → ปุ่มเปิดแอปของโปรแกรมพร้อมคีย์ (<ต้นทางแอป>/#license=KEY ซึ่งแอป 1Pocket เปิดใช้ให้เอง)
+ * - ทดสอบ: เปิดจากที่อยู่อื่นที่ไม่ใช่โดเมนจริง + ?hub=staging = ยิงเข้า Supabase staging
+ */
+window.A1HubCheckout = function (product, qs) {
+  var PROD_HOSTS = ['agent1.agent1hub.com', 'app.agent1hub.com', 'agent1-app.pages.dev', 'mister-1.github.io'];
+  var staging = PROD_HOSTS.indexOf(location.host) < 0 && qs.get('hub') === 'staging';
+  var BASE = staging ? 'https://xjxyqcnemimklyeivinv.supabase.co/functions/v1' : 'https://isybspjpolddloxxnsli.supabase.co/functions/v1';
+  var HUB = BASE + '/hub';
+  var REF_API = BASE + '/license/ref';
+  var REF_KEY = 'a1_ref';
+
+  /* ข้อความเฉพาะโปรแกรม — โปรแกรมใหม่ไม่มีในนี้ก็ใช้ได้ (ซ่อนช่องเครื่อง + ใช้ขั้นตอนกลาง) */
+  var UI = {
+    '1pocket': {
+      tagline: 'จดรายจ่ายอัตโนมัติจากสลิปและแจ้งเตือน',
+      platforms: [['iphone', 'iPhone'], ['android', 'Android'], ['both', 'ทั้งสองแบบ'], ['other', 'ยังไม่แน่ใจ']],
+      steps: [
+        '<b>กดปุ่ม "เปิดแอป" ด้านล่าง</b> — ระบบใส่คีย์ให้เอง',
+        '<b>เพิ่มไอคอนลงหน้าโฮม</b> แล้วทำตามตัวช่วยตั้งค่า iPhone / Android',
+        '<b>ใช้จ่ายตามปกติ</b> — ระบบจดให้อัตโนมัติ',
+      ],
+      homeHint: 'ถ้าติดตั้ง 1Pocket ไว้บนหน้าโฮมแล้ว ให้เปิดแอปแล้วกรอกคีย์นี้ที่ "มีรหัสอยู่แล้ว?"',
+    },
+  };
+  var ui = UI[product] || {};
+
+  var ERR = {
+    bad_email: 'อีเมลไม่ถูกต้อง',
+    no_phone: 'เบอร์โทรไม่ถูกต้อง (เช่น 0812345678)',
+    no_line: 'กรอก LINE ID',
+    bad_request: 'กรอกชื่อและนามสกุล',
+    need_slip: 'แนบรูปสลิปการโอน',
+    too_large: 'รูปใหญ่เกินไป ลองแคปหน้าจอใหม่',
+    trial_used: 'อีเมลหรือเบอร์นี้เคยลงทะเบียนทดลองแล้ว — ถ้าลืมคีย์ ทักแอดมินให้ส่งคีย์เข้าอีเมล',
+    too_many: 'ส่งบ่อยเกินไป ลองใหม่พรุ่งนี้ หรือทักแอดมิน',
+    rate_limited: 'ส่งบ่อยเกินไป ลองใหม่พรุ่งนี้ หรือทักแอดมิน',
+    not_on_sale: 'ยังไม่เปิดรับลงทะเบียนตอนนี้ ลองใหม่ภายหลัง หรือทักแอดมิน',
+    suspended: 'ยังไม่เปิดรับลงทะเบียนตอนนี้ ลองใหม่ภายหลัง หรือทักแอดมิน',
+    revoked: 'คีย์ของอีเมลนี้ถูกยกเลิก — ติดต่อแอดมิน',
+    bad_key: 'คีย์เดิมไม่ถูกต้อง',
+  };
+
+  var esc = function (s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  };
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ซ่อนทุกอย่างของ Agent-1 (เมนู ภาพปก ฟอร์ม) — style.display เพราะบางส่วนตั้ง display ไว้ใน CSS ซึ่งชนะ hidden
+  var wrap = document.querySelector('.wrap');
+  Array.prototype.forEach.call(wrap.children, function (el) { el.style.display = 'none'; });
+  var nav = document.querySelector('.a1-nav');
+  if (nav) nav.style.display = 'none';
+  document.body.classList.remove('trial');
+
+  var root = document.createElement('div');
+  root.className = 'hubco';
+  root.innerHTML = '<section class="card" aria-live="polite"><h1 id="hc-msg-h">กำลังโหลด…</h1><p class="lede" id="hc-msg-p"></p></section>';
+  wrap.appendChild(root);
+  var say = function (title, text) { $('hc-msg-h').textContent = title; $('hc-msg-p').textContent = text || ''; };
+
+  var getJson = function (url) { return fetch(url).then(function (r) { return r.json(); }); };
+  Promise.all([getJson(HUB + '/products'), getJson(HUB + '/' + encodeURIComponent(product) + '/config').catch(function () { return null; })])
+    .then(function (res) {
+      var list = (res[0] && res[0].products) || [];
+      var x = list.filter(function (it) { return it.id === product; })[0];
+      var cfg = res[1];
+      if (!x) return say('ไม่พบโปรแกรมนี้', 'ลิงก์อาจพิมพ์ผิด — ขอลิงก์ใหม่จากตัวแทนที่แนะนำคุณ');
+      if (x.status === 'coming_soon') return say(x.name + ' — เร็ว ๆ นี้', 'โปรแกรมนี้ยังไม่เปิดขาย เปิดเมื่อไรตัวแทนที่แนะนำคุณจะแจ้งอีกครั้ง');
+      if (!cfg || !cfg.ok) return say(x.name + ' ยังไม่เปิดรับลงทะเบียน', 'ติดต่อตัวแทนที่แนะนำคุณ');
+      var appOrigin = '';
+      try { appOrigin = new URL(x.registerUrl || '').origin; } catch (e) { /* ไม่มีหน้าแอป */ }
+      render(cfg, appOrigin);
+    })
+    .catch(function () { say('โหลดไม่สำเร็จ', 'ตรวจอินเทอร์เน็ตแล้วลองเปิดลิงก์อีกครั้ง'); });
+
+  function render(cfg, appOrigin) {
+    var name = cfg.name || product;
+    var trialDays = Number(cfg.trialDays) || 0;
+    var price = cfg.price == null ? null : Number(cfg.price);
+    var until = cfg.paidDays ? 'ใช้ได้ ' + Number(cfg.paidDays).toLocaleString('th-TH') + ' วัน' : 'จ่ายครั้งเดียว ใช้ได้ตลอดไป';
+    var mode = (qs.get('mode') === 'buy' || qs.has('buy') || !trialDays) ? 'buy' : 'trial';
+    var icon = appOrigin ? appOrigin + '/mark.png' : '';
+    document.title = name + ' — ทดลองใช้ / สั่งซื้อ | Agent-1 Hub';
+
+    var plats = (ui.platforms || []).map(function (p) {
+      return '<label><input type="radio" name="hc-platform" value="' + esc(p[0]) + '"> ' + esc(p[1]) + '</label>';
+    }).join('');
+
+    root.innerHTML =
+      '<div class="hc-brand">' +
+        (icon ? '<img src="' + esc(icon) + '" alt="" width="56" height="56" onerror="this.remove()">' : '') +
+        '<div><b>' + esc(name) + '</b><span>' + esc(ui.tagline || 'โปรแกรมใน Agent-1 Hub') + '</span></div>' +
+        '<a href="https://agent1hub.com/p/' + encodeURIComponent(product) + '">ดูรายละเอียดโปรแกรม</a>' +
+      '</div>' +
+      '<header class="masthead">' +
+        '<p class="eyebrow" id="hc-eyebrow"></p>' +
+        '<h1 id="hc-h1"></h1>' +
+        '<p class="lede" id="hc-lede"></p>' +
+      '</header>' +
+      (trialDays
+        ? '<div class="modes" role="radiogroup" aria-label="เลือกสิ่งที่ต้องการ">' +
+            '<label class="mode"><input type="radio" name="hc-mode" value="trial"><div><b>ทดลองใช้ฟรี ' + trialDays + ' วัน<span class="tag">ได้คีย์ทันที</span></b><span>ลองทุกเมนูก่อนตัดสินใจ ไม่ต้องรอแอดมิน</span></div></label>' +
+            '<label class="mode"><input type="radio" name="hc-mode" value="buy"><div><b>สั่งซื้อ' + (price != null ? ' ' + price.toLocaleString('th-TH') + ' บาท' : '') + '</b><span>โอน แนบสลิป แอดมินตรวจแล้วปลดล็อกให้</span></div></label>' +
+          '</div>'
+        : '') +
+      '<section class="done" id="hc-done" aria-live="polite"></section>' +
+      '<form class="card" id="hc-form" novalidate>' +
+        '<fieldset class="hc-buy">' +
+          '<legend>ชำระเงิน<small>โอนเข้าบัญชีด้านล่าง แล้วแนบสลิปการโอน</small></legend>' +
+          '<div class="pay">' +
+            '<p class="pay-total">ยอดที่ต้องโอน <b>' + (price != null ? price.toLocaleString('th-TH') + ' บาท' : '—') + '</b> · ' + esc(until) + '</p>' +
+            '<div class="bank">' +
+              '<div class="logo" id="hc-bank-logo" hidden><img src="https://agent1.agent1hub.com/media/brand/ttb.png" alt="ttb" width="360" height="180"></div>' +
+              '<div class="who"><b id="hc-bank-name"></b><br><span id="hc-holder-row">ชื่อบัญชี <span id="hc-holder" style="white-space:nowrap"></span></span></div>' +
+              '<div class="acct"><code id="hc-acct" aria-label="เลขที่บัญชี"></code><button class="btn" type="button" id="hc-acct-copy">คัดลอกเลขบัญชี</button></div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="hc-slip">แนบสลิปการโอน<span class="req">*</span></label>' +
+              '<label class="slip-drop" id="hc-slip-drop">' +
+                '<input type="file" id="hc-slip" accept="image/*">' +
+                '<span class="big" aria-hidden="true">🧾</span>' +
+                '<span id="hc-slip-label"><b>แตะเพื่อเลือกรูปสลิป</b><br>ภาพหน้าจอสลิปจากแอปธนาคารได้เลย</span>' +
+                '<img id="hc-slip-preview" alt="ตัวอย่างสลิปที่เลือก" hidden>' +
+              '</label>' +
+              '<span class="hint">สลิปส่งถึงผู้ดูแลทันที ตรวจยอดเงินเข้าแล้วปลดล็อกให้ และแจ้งผลทางอีเมล</span>' +
+            '</div>' +
+          '</div>' +
+        '</fieldset>' +
+        '<fieldset><legend>ข้อมูลของคุณ</legend>' +
+          '<div class="row">' +
+            '<div class="field"><label for="hc-first">ชื่อ<span class="req">*</span></label><input type="text" id="hc-first" autocomplete="given-name" maxlength="80" required></div>' +
+            '<div class="field"><label for="hc-last">นามสกุล<span class="req">*</span></label><input type="text" id="hc-last" autocomplete="family-name" maxlength="80" required></div>' +
+          '</div>' +
+          '<div class="field"><label for="hc-email">อีเมล<span class="req">*</span></label><input type="email" id="hc-email" autocomplete="email" inputmode="email" maxlength="160" required placeholder="you@example.com"><span class="hint">คีย์ส่งเข้าอีเมลนี้ และใช้ยืนยันตัวตนเวลาย้ายเครื่อง — ต้องเป็นอีเมลที่คุณเข้าใช้ได้จริง</span></div>' +
+        '</fieldset>' +
+        '<fieldset><legend>ช่องทางติดต่อ</legend>' +
+          '<div class="row">' +
+            '<div class="field"><label for="hc-phone">เบอร์โทรศัพท์<span class="req">*</span></label><input type="tel" id="hc-phone" autocomplete="tel" inputmode="tel" maxlength="40" required placeholder="08X-XXX-XXXX"></div>' +
+            '<div class="field"><label for="hc-line">LINE ID<span class="req">*</span></label><input type="text" id="hc-line" maxlength="200" required placeholder="@lineid หรือลิงก์ line.me" autocapitalize="off"><span class="hint">กรอกให้ถูกต้อง เพื่อให้แอดมินติดต่อกลับทาง LINE ได้</span></div>' +
+          '</div>' +
+          '<div class="field hc-buy"><label for="hc-chat">ชื่อโปรไฟล์ที่ทักมาในแชท</label><input type="text" id="hc-chat" maxlength="120" autocomplete="off" placeholder="ถ้าเคยทักมาทาง LINE / Facebook (ไม่บังคับ)"></div>' +
+          '<div class="field"><label for="hc-ref">รหัสตัวแทน</label><input type="text" id="hc-ref" maxlength="32" autocomplete="off" placeholder="ถ้ามีตัวแทนแนะนำ ใส่รหัสที่ได้รับ" style="text-transform:uppercase"><span class="hint" id="hc-ref-hint">ไม่มีก็เว้นว่างได้</span></div>' +
+        '</fieldset>' +
+        (plats
+          ? '<fieldset><legend>การใช้งาน</legend><div class="field"><label>เครื่องที่ใช้</label><div class="choices">' + plats + '</div></div>' +
+            '<div class="field hc-buy"><label for="hc-note">ข้อความถึงผู้ดูแล</label><textarea id="hc-note" maxlength="1000"></textarea></div></fieldset>'
+          : '<fieldset class="hc-buy"><legend>อื่น ๆ</legend><div class="field"><label for="hc-note">ข้อความถึงผู้ดูแล</label><textarea id="hc-note" maxlength="1000"></textarea></div></fieldset>') +
+        '<div class="hp" aria-hidden="true"><label for="hc-website">Website</label><input type="text" id="hc-website" tabindex="-1" autocomplete="off"></div>' +
+        '<div class="actions">' +
+          '<div class="alert" id="hc-alert" role="alert"></div>' +
+          '<button class="btn" type="submit" id="hc-submit"></button>' +
+          '<p class="privacy">ข้อมูลนี้ใช้เพื่อออกคีย์และติดต่อเรื่องการใช้งาน ' + esc(name) + ' เท่านั้น ไม่ส่งต่อให้ใคร (ยกเว้นถ้าใส่รหัสตัวแทน: ชื่อ อีเมล และเบอร์ของคุณจะแสดงให้ตัวแทนคนนั้นเห็น เพื่อช่วยดูแลการใช้งานและการซื้อ) และไม่ใช้ส่งโฆษณา — แจ้งผู้ดูแลได้ทุกเมื่อถ้าต้องการให้ลบข้อมูล</p>' +
+        '</div>' +
+      '</form>' +
+      '<footer>' +
+        (appOrigin ? '<span>มีคีย์อยู่แล้ว? <a href="' + esc(appOrigin) + '/">เปิดแอป ' + esc(name) + '</a> แล้วกรอกคีย์เดิมได้เลย</span>' : '') +
+        '<span><a href="https://agent1hub.com/">ดูโปรแกรมทั้งหมดใน Agent-1 Hub</a></span>' +
+        '<span><a href="https://lin.ee/WJRH3Jf" target="_blank" rel="noopener">ติดต่อทีมงานทาง LINE</a></span>' +
+      '</footer>';
+
+    /* ── โหมด ทดลอง / ซื้อ ── */
+    function setMode(m) {
+      mode = m;
+      root.classList.toggle('hc-is-trial', m === 'trial');
+      Array.prototype.forEach.call(root.querySelectorAll('input[name="hc-mode"]'), function (r) { r.checked = r.value === m; });
+      $('hc-eyebrow').textContent = name + (m === 'trial' ? ' · ทดลองใช้ฟรี' : ' · สั่งซื้อ');
+      $('hc-h1').textContent = m === 'trial' ? 'ทดลองใช้ ' + name + ' ฟรี ' + trialDays + ' วัน ได้คีย์ทันที' : 'สั่งซื้อ ' + name;
+      $('hc-lede').innerHTML = m === 'trial'
+        ? 'กรอกข้อมูลไม่ถึง 1 นาที <b>คีย์จะขึ้นบนหน้านี้ทันที</b> และส่งเข้าอีเมลให้ด้วย ไม่ต้องผูกบัตร ไม่ต้องรอแอดมิน'
+        : '<b>โอนเงิน → แนบสลิป → กรอกข้อมูล</b> ผู้ดูแลตรวจยอดเงินเข้าแล้วปลดล็อกให้ และแจ้งผลทางอีเมล';
+      $('hc-submit').textContent = m === 'trial' ? 'เริ่มทดลองใช้ฟรี — รับคีย์ทันที' : 'ส่งสลิปและข้อมูลให้ผู้ดูแล';
+      $('hc-alert').textContent = '';
+      $('hc-alert').classList.remove('show');
+      try { var u = new URL(location.href); u.searchParams.set('mode', m); u.searchParams.delete('buy'); history.replaceState(null, '', u); } catch (e) { /* ignore */ }
+    }
+    Array.prototype.forEach.call(root.querySelectorAll('input[name="hc-mode"]'), function (r) {
+      r.addEventListener('change', function () { if (r.checked) setMode(r.value); });
+    });
+    setMode(mode);
+
+    /* ── บัญชีรับโอน (ตาราง products ผ่าน /hub/<product>/config) ── */
+    var bank = cfg.bank || {};
+    var digits = String(bank.accountNo || '').replace(/\D/g, '');
+    $('hc-bank-name').textContent = bank.name || (digits ? 'บัญชีธนาคาร' : 'โหลดเลขบัญชีไม่ได้ — รีเฟรชหน้านี้ หรือทักแอดมินทาง LINE');
+    $('hc-holder').textContent = bank.accountName || '';
+    $('hc-holder-row').hidden = !bank.accountName;
+    $('hc-bank-logo').hidden = !/ttb|ทหารไทย/i.test(bank.name || '');
+    $('hc-acct').textContent = bank.accountNo || '—';
+    var copyBtn = $('hc-acct-copy');
+    copyBtn.disabled = !digits;
+    copyBtn.addEventListener('click', function () {
+      var ok = function () {
+        copyBtn.textContent = '✓ คัดลอกแล้ว ' + digits;
+        copyBtn.classList.add('copied');
+        setTimeout(function () { copyBtn.textContent = 'คัดลอกเลขบัญชี'; copyBtn.classList.remove('copied'); }, 2500);
+      };
+      if (navigator.clipboard) navigator.clipboard.writeText(digits).then(ok, ok); else ok();
+    });
+
+    /* ── สลิป: ย่อเป็น JPEG ด้านยาว ≤1600px ไม่เกิน ~1.2MB (แบบเดียวกับแอป 1Pocket) ── */
+    var slip = '';
+    $('hc-slip').addEventListener('change', function (ev) {
+      var file = ev.target.files && ev.target.files[0];
+      slip = '';
+      if (!file) return;
+      shrink(file).then(function (url) {
+        slip = url;
+        var img = $('hc-slip-preview');
+        img.src = url; img.hidden = false;
+        $('hc-slip-label').innerHTML = '<b>เลือกสลิปแล้ว</b><br>แตะเพื่อเปลี่ยนรูป';
+        $('hc-slip-drop').classList.add('has');
+      }, function () {
+        $('hc-slip-label').innerHTML = '<b>อ่านรูปนี้ไม่ได้</b><br>ลองเลือกรูปอื่น';
+      });
+    });
+    function shrink(file) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        var src = URL.createObjectURL(file);
+        img.onload = function () {
+          URL.revokeObjectURL(src);
+          var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+          for (var q = 0.85; ; q -= 0.1) {
+            var c = document.createElement('canvas');
+            c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+            var ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            var url = c.toDataURL('image/jpeg', q);
+            if (url.length < 1200000 || q < 0.4) return resolve(url);
+            scale *= 0.8;
+          }
+        };
+        img.onerror = function () { URL.revokeObjectURL(src); reject(new Error('bad image')); };
+        img.src = src;
+      });
+    }
+
+    /* ── รหัสตัวแทน: ลิงก์ → ล็อก + จำ 60 วัน (คีย์เดียวกับฟอร์ม Agent-1) · ไม่มีในลิงก์ → ใช้ที่จำไว้ ── */
+    var refInput = $('hc-ref');
+    var refHint = $('hc-ref-hint');
+    var refFromUrl = (qs.get('ref') || '').trim().toUpperCase();
+    if (/^[A-Z0-9-]{2,32}$/.test(refFromUrl)) {
+      try { localStorage.setItem(REF_KEY, JSON.stringify({ code: refFromUrl, at: Date.now() })); } catch (e) { /* ignore */ }
+      refInput.value = refFromUrl;
+    } else {
+      try {
+        var saved = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
+        if (saved && saved.code && Date.now() - (saved.at || 0) < 60 * 24 * 3600 * 1000) refInput.value = saved.code;
+      } catch (e) { /* ignore */ }
+    }
+    var refLocked = false;
+    function lockRef(on) {
+      refLocked = on;
+      refInput.readOnly = on;
+      refInput.classList.toggle('locked', on);
+      refInput.title = on ? 'รหัสตัวแทนจากลิงก์ที่คุณกด — ล็อกไว้ให้ตัวแทนคนนี้ดูแลคุณ' : '';
+    }
+    lockRef(!!refInput.value);
+    var refTimer = null;
+    function checkRef() {
+      var code = refInput.value.trim().toUpperCase();
+      if (!code) { refHint.textContent = 'ไม่มีก็เว้นว่างได้'; return; }
+      if (!/^[A-Z0-9-]{2,32}$/.test(code)) { refHint.textContent = 'รหัสใช้ได้เฉพาะ A-Z 0-9 และขีด'; return; }
+      fetch(REF_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: code }) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (refInput.value.trim().toUpperCase() !== code) return;
+          if (d && d.ok) refHint.textContent = '✓ รหัสตัวแทนถูกต้อง' + (refLocked ? ' · 🔒 จากลิงก์ของตัวแทน' : '');
+          else {
+            refHint.textContent = 'ไม่พบรหัสนี้ — ตรวจอีกครั้ง หรือเว้นว่างไว้';
+            if (refLocked) lockRef(false); // รหัสในลิงก์ใช้ไม่ได้ (ตัวแทนพัก/พิมพ์ผิด) — ปลดล็อกให้แก้ได้
+          }
+        })
+        .catch(function () { refHint.textContent = ''; });
+    }
+    refInput.addEventListener('input', function () { clearTimeout(refTimer); refTimer = setTimeout(checkRef, 500); });
+    if (refInput.value) checkRef();
+
+    /* ── ส่งฟอร์ม ── */
+    var form = $('hc-form');
+    var alertBox = $('hc-alert');
+    var submitBtn = $('hc-submit');
+    var source = (qs.get('src') || '').slice(0, 40) || 'hub-register';
+    function fail(msg) { alertBox.textContent = msg; alertBox.classList.add('show'); submitBtn.disabled = false; submitBtn.textContent = mode === 'trial' ? 'เริ่มทดลองใช้ฟรี — รับคีย์ทันที' : 'ส่งสลิปและข้อมูลให้ผู้ดูแล'; }
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      alertBox.classList.remove('show');
+      var v = function (id) { return ($(id) && $(id).value || '').trim(); };
+      if (mode === 'buy' && !slip) return fail('แนบรูปสลิปการโอน');
+      if (!v('hc-first') || !v('hc-last')) return fail('กรอกชื่อและนามสกุล');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('hc-email'))) return fail('อีเมลไม่ถูกต้อง');
+      if (v('hc-phone').replace(/\D/g, '').length < 9) return fail('เบอร์โทรไม่ถูกต้อง (เช่น 0812345678)');
+      if (!v('hc-line')) return fail('กรอก LINE ID');
+      var plat = root.querySelector('input[name="hc-platform"]:checked');
+      var body = {
+        first_name: v('hc-first'), last_name: v('hc-last'), email: v('hc-email'), phone: v('hc-phone'), line_id: v('hc-line'),
+        chat_name: mode === 'buy' ? v('hc-chat') : '', ref_code: refInput.value.trim().toUpperCase(),
+        platform: plat ? plat.value : '', note: mode === 'buy' ? v('hc-note') : '', source: source, website: v('hc-website'),
+      };
+      if (mode === 'buy') body.slip = slip;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังส่ง…';
+      fetch(HUB + '/' + encodeURIComponent(product) + '/' + mode, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (r && r.ok) return showDone(r, body.email);
+          var code = String((r && (r.error || r.reason)) || '');
+          if (code === 'has_license') {
+            return showDone({ ok: true, existing: true, emailed: r.emailed, mailFrom: r.mailFrom }, body.email);
+          }
+          fail(ERR[code] || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง หรือทักแอดมินทาง LINE');
+        })
+        .catch(function () { fail('ต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง'); });
+    });
+
+    /* ── หลังส่งสำเร็จ ── */
+    function showDone(r, email) {
+      var key = mode === 'trial' ? r.serial : (r.mode === 'new' ? r.serial : '');
+      var existing = r.existing || r.mode === 'existing';
+      var from = r.mailFrom ? ' จาก ' + esc(r.mailFrom) : '';
+      var spam = ' — ถ้าไม่เห็น ดูในจดหมายขยะ แล้วกด "ไม่ใช่จดหมายขยะ"';
+      var html = '';
+      if (mode === 'trial' && key) {
+        html += '<h2><span class="tick">✓</span> คีย์ทดลองใช้ ' + esc(name) + ' ของคุณพร้อมแล้ว</h2>';
+      } else if (mode === 'trial') {
+        html += '<h2><span class="tick">✓</span> อีเมลนี้มีคีย์ ' + esc(name) + ' อยู่แล้ว</h2>';
+      } else {
+        html += '<h2><span class="tick">✓</span> ส่งสลิปให้ผู้ดูแลแล้ว</h2>';
+      }
+      if (key) {
+        html += '<div class="keybox"><code id="hc-key">' + esc(key) + '</code><button class="btn" type="button" id="hc-key-copy">คัดลอกคีย์</button></div>';
+        html += '<p>จดหรือแคปหน้าจอคีย์นี้ไว้ ใช้เปิด ' + esc(name) + ' ในเครื่องอื่นหรือหลังล้างเครื่อง' + (r.emailed ? ' · ส่งเข้าอีเมล <b>' + esc(email) + '</b> แล้วด้วย' + from + spam : '') + '</p>';
+      }
+      if (existing) html += '<p>' + (mode === 'trial' ? 'ส่งคีย์เดิมของคุณเข้าอีเมลที่ลงทะเบียนไว้แล้ว' + from + spam : 'คุณเคยลงทะเบียนไว้แล้ว ผู้ดูแลจะตรวจยอดเงินแล้วต่ออายุคีย์เดิมให้ และแจ้งผลทางอีเมล' + from + spam) + '</p>';
+      if (mode === 'buy') html += '<p>ผู้ดูแลจะตรวจยอดเงินเข้า อนุมัติแล้วแอปปลดล็อกเองภายในไม่กี่วินาที' + (key ? ' — ระหว่างรอใช้แบบทดลองได้เลย' : '') + '</p>';
+      if (key && ui.steps) html += '<ol>' + ui.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+      if (appOrigin) {
+        html += '<div class="links"><a class="btn" href="' + esc(appOrigin + (key ? '/#license=' + key : '/')) + '">เปิดแอป ' + esc(name) + (key ? ' พร้อมคีย์นี้' : '') + '</a></div>';
+        if (key && ui.homeHint) html += '<p class="again">' + esc(ui.homeHint) + '</p>';
+      }
+      var done = $('hc-done');
+      done.innerHTML = html;
+      done.classList.add('show');
+      form.style.display = 'none';
+      Array.prototype.forEach.call(root.querySelectorAll('.modes'), function (el) { el.style.display = 'none'; });
+      var kc = $('hc-key-copy');
+      if (kc) kc.addEventListener('click', function () {
+        var ok = function () { kc.textContent = '✓ คัดลอกแล้ว'; setTimeout(function () { kc.textContent = 'คัดลอกคีย์'; }, 2000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(key).then(ok, ok); else ok();
+      });
+      done.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+};
+</script>
+<script>
 (function () {
   /*
-   * Agent-1 Hub ขั้น 3 — ลิงก์ตัวแทนของโปรแกรมอื่น: /register?product=<id>&ref=<CODE>
+   * Agent-1 Hub — ลิงก์ของโปรแกรมอื่น: /register?product=<id>&ref=<CODE>
    * ไม่มี product หรือ product=agent1 = หน้าเดิมทุกอย่าง
-   * โปรแกรมอื่น: ถาม /hub/products → พร้อมขาย + มีหน้าลงทะเบียน = ส่งต่อไปพร้อมรหัสตัวแทน · ยังไม่พร้อม = บอก "เร็ว ๆ นี้"
+   * โปรแกรมอื่น: ฟอร์มสั่งซื้อกลางในหน้านี้ (A1HubCheckout) · ยังไม่พร้อม = บอก "เร็ว ๆ นี้"
    * (ห้ามตกลงไปฟอร์มของ agent-1 — ลูกค้าจะได้คีย์ผิดโปรแกรม)
    */
   var HUB_PRODUCTS = 'https://isybspjpolddloxxnsli.supabase.co/functions/v1/hub/products';
   var qs0 = new URLSearchParams(location.search);
   var product = (qs0.get('product') || '').trim().toLowerCase();
   if (product && product !== 'agent1') {
-    var wrap = document.querySelector('.wrap');
-    Array.prototype.forEach.call(wrap.children, function (el) {
-      // style.display ไม่ใช่ hidden — บางส่วน (.modes, .modal) ตั้ง display ไว้ใน CSS ซึ่งชนะ hidden
-      if (!el.classList.contains('brand') && el.tagName !== 'FOOTER') el.style.display = 'none';
-    });
-    var card = document.createElement('section');
-    card.className = 'card'; card.setAttribute('aria-live', 'polite');
-    var h = document.createElement('h1'); h.textContent = 'กำลังพาไปหน้าลงทะเบียน…'; card.appendChild(h);
-    var p = document.createElement('p'); p.className = 'lede'; card.appendChild(p);
-    wrap.insertBefore(card, wrap.querySelector('footer'));
-    var say = function (title, text) { h.textContent = title; p.textContent = text; };
-    var ref0 = (qs0.get('ref') || '').trim().toUpperCase();
-    fetch(HUB_PRODUCTS)
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        var x = ((d && d.products) || []).filter(function (it) { return it.id === product; })[0];
-        if (!x) return say('ไม่พบโปรแกรมนี้', 'ลิงก์อาจพิมพ์ผิด — ขอลิงก์ใหม่จากตัวแทนที่แนะนำคุณ');
-        var url = String(x.registerUrl || '');
-        if (x.status === 'on_sale' && /^https:\/\//.test(url)) {
-          var u = new URL(url);
-          if (/^[A-Z0-9-]{2,32}$/.test(ref0)) u.searchParams.set('ref', ref0);
-          ['src', 'mode'].forEach(function (k) { if (qs0.get(k)) u.searchParams.set(k, qs0.get(k).slice(0, 40)); });
-          location.replace(u.toString());
-          return;
-        }
-        if (x.status === 'coming_soon') return say(x.name + ' — เร็ว ๆ นี้', 'โปรแกรมนี้ยังไม่เปิดขาย เปิดเมื่อไรตัวแทนที่แนะนำคุณจะแจ้งอีกครั้ง');
-        say(x.name + ' ยังไม่เปิดรับลงทะเบียน', 'ติดต่อตัวแทนที่แนะนำคุณ');
-      })
-      .catch(function () { say('โหลดไม่สำเร็จ', 'ตรวจอินเทอร์เน็ตแล้วลองเปิดลิงก์อีกครั้ง'); });
+    // หน้าสั่งซื้อกลาง (8 ธ.ค. 2569) — เดิมส่งต่อไปหน้าลงทะเบียนของแต่ละโปรแกรม ตอนนี้ทำในหน้านี้เลย (A1HubCheckout ด้านบน)
+    window.A1HubCheckout(product, qs0);
     return;
   }
 
