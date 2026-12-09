@@ -527,15 +527,15 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       <div class="inner">กดโลโก้แอปเปิลมุมซ้ายบนสุด → <span class="ui">About This Mac</span> → ดูบรรทัด <b>Chip</b> ต้องขึ้น M1 / M2 / M3 / M4 — <b>Mac ชิป Intel ยังไม่รองรับ</b> ติดตั้งไปก็เปิดไม่ขึ้น</div>
     </details>
 
-    <!-- Mac ไม่มีลิงก์โหลดตรงตั้งแต่ 20 ต.ค. 2569 — แพ็กเป็นครั้ง ๆ ตอนมีลูกค้า Mac (Actions → Build macOS Release)
-         แล้วแอดมินส่งลิงก์ release "mac" ให้ทางแชท ดู BUILD_INSTALLER.md -->
-    <div class="dl note" role="note">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+    <!-- 9 ธ.ค. 2569 กลับมาเป็นปุ่มโหลดตรง (ผู้ใช้สั่ง) — ลิงก์ release คงที่ tag "mac" ได้ไฟล์ล่าสุดที่สั่งแพ็ก
+         (Actions → Build macOS Release) ซึ่งอาจเก่ากว่ารุ่น Windows ได้ เพราะ Mac แพ็กเป็นครั้ง ๆ -->
+    <a class="dl" href="https://github.com/mister-1/agent-1-releases/releases/download/mac/Agent-1-macOS-Apple-Silicon.dmg">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
       <span>
-        <span class="t">Mac: ทักแอดมินเพื่อขอไฟล์ติดตั้ง</span><br>
-        <span class="s">แอดมินจะเตรียมรุ่นล่าสุดแล้วส่งลิงก์ให้ทางแชทเดิม (ไฟล์ .dmg ~185 MB)</span>
+        <span class="t">ดาวน์โหลดสำหรับ Mac</span><br>
+        <span class="s">Agent-1-macOS-Apple-Silicon.dmg · ~270 MB</span>
       </span>
-    </div>
+    </a>
     <p class="aside">ก่อนเริ่ม: เครื่องต้องมี <b>Chrome หรือ Edge</b> · แรม 8 GB ขึ้นไป · พื้นที่ว่าง 5 GB · และต้องต่อเน็ตตอนกรอก License Key</p>
 
     <div class="step">
