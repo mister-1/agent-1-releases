@@ -509,6 +509,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .a1-logo img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 14px -4px color-mix(in oklch, var(--a1-accent) 60%, transparent); }
 .a1-logo b { font-size: 16px; font-weight: 800; letter-spacing: -.2px; line-height: 1.1; }
 .a1-logo small { display: block; font-size: 11px; font-weight: 500; color: var(--n-muted); letter-spacing: 0; }
+.a1-logo a { color: inherit; text-decoration: none; }
+.a1-logo-home { display: block; }
+.a1-logo .a1-powered { font-size: 10px; font-weight: 400; line-height: 1.3; opacity: .75; }
+.a1-logo .a1-powered a:hover { text-decoration: underline; }
 .a1-links { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .a1-link, .a1-drop > button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: none;
   font: inherit; font-size: 14.5px; font-weight: 600; color: var(--n-muted); text-decoration: none; cursor: pointer; transition: color .15s, background .15s; }
@@ -556,7 +560,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .a1-sheet .soc a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 11px; border: 1px solid var(--n-line); color: var(--n-text); text-decoration: none; font-weight: 600; font-size: 14px; }
   .a1-sheet .soc svg { width: 18px; height: 18px; fill: currentColor; }
 }
-@media (max-width: 380px) { .a1-logo small { display: none; } }
+@media (max-width: 380px) { .a1-logo small:not(.a1-powered) { display: none; } }
 
 /* ── เอฟเฟกต์แบบ Magic UI (CSS ล้วน) ── */
 .mu-host { position: relative; isolation: isolate; }
@@ -595,7 +599,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 @media print { .a1-nav, .a1-aurora, .mu-dots, .mu-beam { display: none !important; } }
 /* เฉพาะหน้านี้ */
 .brand .brand-bar { display: none; } .brand .cover { border-radius: 18px; }
-/* หน้าสั่งซื้อกลางของโปรแกรมอื่นใน Agent-1 Hub (?product=) — ใช้ชิ้นส่วนหน้าตาชุดเดียวกับฟอร์ม Agent-1 */
+/* หน้าสั่งซื้อกลางของโปรแกรมอื่นใน Agent1Hub (?product=) — ใช้ชิ้นส่วนหน้าตาชุดเดียวกับฟอร์ม Agent-1 */
 .hubco { display: flex; flex-direction: column; gap: 22px; }
 .hubco.hc-is-trial .hc-buy { display: none !important; }
 .hc-brand { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line-soft); }
@@ -612,10 +616,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 <!-- a1-shell:start -->
 <nav class="a1-nav" aria-label="เมนูหลัก">
   <div class="a1-nav-in">
-    <a class="a1-logo" href="https://agent1.agent1hub.com/start" aria-label="Agent-1 หน้าแรก">
-      <img src="https://agent1.agent1hub.com/media/brand/icon-192.png" alt="" width="32" height="32">
-      <span><b>Agent-1</b><small>AI Automation Platform</small></span>
-    </a>
+    <div class="a1-logo">
+      <a class="a1-logo-home" href="https://agent1.agent1hub.com/start" aria-label="Agent-1 หน้าแรก"><img src="https://agent1.agent1hub.com/media/brand/icon-192.png" alt="" width="32" height="32"></a>
+      <span><a class="a1-logo-home" href="https://agent1.agent1hub.com/start" tabindex="-1"><b>Agent-1</b><small>AI Automation Platform</small></a><small class="a1-powered">Powered by <a href="https://agent1hub.com">agent1hub.com</a></small></span>
+    </div>
     <ul class="a1-links">
       <li><a class="a1-link" href="https://www.agent1hub.com/">หน้าหลัก</a></li>
       <li><a class="a1-link" href="https://agent1.agent1hub.com/start" data-path="/start">เริ่มใช้งาน</a></li>
@@ -645,7 +649,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
     </div>
   </div>
   <div class="a1-sheet">
-    <a class="row" href="https://www.agent1hub.com/"><span class="ic">🏠</span>หน้าหลัก Agent-1 Hub</a>
+    <a class="row" href="https://www.agent1hub.com/"><span class="ic">🏠</span>หน้าหลัก Agent1Hub</a>
     <a class="row" href="https://agent1.agent1hub.com/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
     <a class="row" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
     <a class="row" href="https://agent1.agent1hub.com/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
@@ -897,7 +901,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 <script>
 /*
- * หน้าสั่งซื้อกลางของ Agent-1 Hub (ผู้ใช้สั่ง 8 ธ.ค. 2569: "รวมอยู่ที่เดียวกัน ไม่ต้องแยกของใครของมัน")
+ * หน้าสั่งซื้อกลางของ Agent1Hub (ผู้ใช้สั่ง 8 ธ.ค. 2569: "รวมอยู่ที่เดียวกัน ไม่ต้องแยกของใครของมัน")
  * /register?product=<id>&mode=trial|buy&ref=<CODE> — ทุกโปรแกรมนอกจาก Agent-1 ใช้หน้านี้หน้าเดียว หน้าตาชุดเดียวกับ Agent-1
  *
  * - ไม่มี product หรือ product=agent1 = ไม่เข้ามาที่นี่เลย (ฟอร์ม Agent-1 เดิมทุกอย่าง)
@@ -985,7 +989,7 @@ window.A1HubCheckout = function (product, qs) {
     var until = cfg.paidDays ? 'ใช้ได้ ' + Number(cfg.paidDays).toLocaleString('th-TH') + ' วัน' : 'จ่ายครั้งเดียว ใช้ได้ตลอดไป';
     var mode = (qs.get('mode') === 'buy' || qs.has('buy') || !trialDays) ? 'buy' : 'trial';
     var icon = appOrigin ? appOrigin + '/mark.png' : '';
-    document.title = name + ' — ทดลองใช้ / สั่งซื้อ | Agent-1 Hub';
+    document.title = name + ' — ทดลองใช้ / สั่งซื้อ | Agent1Hub';
 
     var plats = (ui.platforms || []).map(function (p) {
       return '<label><input type="radio" name="hc-platform" value="' + esc(p[0]) + '"> ' + esc(p[1]) + '</label>';
@@ -994,7 +998,7 @@ window.A1HubCheckout = function (product, qs) {
     root.innerHTML =
       '<div class="hc-brand">' +
         (icon ? '<img src="' + esc(icon) + '" alt="" width="56" height="56" onerror="this.remove()">' : '') +
-        '<div><b>' + esc(name) + '</b><span>' + esc(ui.tagline || 'โปรแกรมใน Agent-1 Hub') + '</span></div>' +
+        '<div><b>' + esc(name) + '</b><span>' + esc(ui.tagline || 'โปรแกรมใน Agent1Hub') + '</span></div>' +
         '<a href="https://agent1hub.com/p/' + encodeURIComponent(product) + '">ดูรายละเอียดโปรแกรม</a>' +
       '</div>' +
       '<header class="masthead">' +
@@ -1059,7 +1063,7 @@ window.A1HubCheckout = function (product, qs) {
       '</form>' +
       '<footer>' +
         (appOrigin ? '<span>มีคีย์อยู่แล้ว? <a href="' + esc(appOrigin) + '/">เปิดแอป ' + esc(name) + '</a> แล้วกรอกคีย์เดิมได้เลย</span>' : '') +
-        '<span><a href="https://agent1hub.com/">ดูโปรแกรมทั้งหมดใน Agent-1 Hub</a></span>' +
+        '<span><a href="https://agent1hub.com/">ดูโปรแกรมทั้งหมดใน Agent1Hub</a></span>' +
         '<span><a href="https://lin.ee/WJRH3Jf" target="_blank" rel="noopener">ติดต่อทีมงานทาง LINE</a></span>' +
       '</footer>';
 
@@ -1265,7 +1269,7 @@ window.A1HubCheckout = function (product, qs) {
 <script>
 (function () {
   /*
-   * Agent-1 Hub — ลิงก์ของโปรแกรมอื่น: /register?product=<id>&ref=<CODE>
+   * Agent1Hub — ลิงก์ของโปรแกรมอื่น: /register?product=<id>&ref=<CODE>
    * ไม่มี product หรือ product=agent1 = หน้าเดิมทุกอย่าง
    * โปรแกรมอื่น: ฟอร์มสั่งซื้อกลางในหน้านี้ (A1HubCheckout) · ยังไม่พร้อม = บอก "เร็ว ๆ นี้"
    * (ห้ามตกลงไปฟอร์มของ agent-1 — ลูกค้าจะได้คีย์ผิดโปรแกรม)
