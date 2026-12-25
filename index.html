@@ -18,7 +18,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent-1 — เริ่มต้นใช้งาน</title>
-<meta name="description" content="ตั้งค่า Agent-1 หลังติดตั้งเสร็จ — 4 ขั้นในหน้าต่างเดียว มีภาพประกอบทุกขั้น">
+<meta name="description" content="ตั้งค่า Agent-1 หลังติดตั้งเสร็จ — 8 ขั้นในหน้าเดียว ใช้ได้ทั้ง 1-Pilot, 1-Studio และ 1-Cut">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Anuphan:wght@600;700&display=swap">
@@ -45,6 +45,7 @@
      ส่วนใหญ่เป็นฟอนต์ที่ฝังไว้) — เปิดเร็วขึ้นมากบนมือถือ ไม่มีเหตุผลบันทึกไว้ว่าทำไมต้องฝัง
 
   ยืนยันความถูกต้องกับซอร์สจริงก่อนเขียน (21 ก.ย. 2569, แอปรุ่น 0.106.0):
+  อัปเดต 24 ธ.ค. 2569 (0.556.0): หน้าตั้งค่าเหลือชุดเดียว 8 ขั้นใช้ได้ทุกระบบ ถามระบบที่ขั้นสุดท้าย
   อัปเดต 15 พ.ย. 2569 (0.403.0): ตัวช่วยตั้งค่าแยกสองทาง (1-Pilot / สั่งเอง) ทั้งสองทางมี 5 ขั้นบังคับ
   ลำดับใหม่ ปลดล็อก → เลือกแบบ → บัญชีผลิต (เลือกเครื่องมือได้) → งานคิด (คีย์ หรือบัญชีเว็บ) → ช่อง/1-Pilot
   ข้อความข้างล่างนี้คือบันทึกของรุ่น 0.106.0 เก็บไว้เป็นประวัติ
@@ -254,122 +255,122 @@ footer.bottom { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(-
 .tut-ch button.on { border-color: var(--primary); color: var(--primary); }
 .tut-ch button b { font-variant-numeric: tabular-nums; color: var(--primary); font-weight: 600; margin-right: 4px; }
 /* a1-shell:start */
-/* ══ a1-shell: แถบเมนูบนร่วมทุกหน้า + ชั้นตกแต่งแบบ Magic UI (github.com/magicuidesign/magicui · MIT) ══
-   ต้นฉบับอยู่ docs/_shell/ — แก้ที่นั่นแล้ว `node scripts/web-shell.mjs` ห้ามแก้ในหน้าเว็บตรง ๆ จะถูกเขียนทับ
-   สีของแถบตั้งเองทั้งหมด (ไม่อิงตัวแปรของแต่ละหน้า ซึ่งตั้งชื่อไม่ตรงกัน) สว่าง/มืดตามพื้นหน้าจริง (shell.js ใส่ data-a1-dark) */
-
-:root { --a1-accent: oklch(0.58 0.17 252); --a1-accent-2: oklch(0.62 0.19 295); }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; }
-::selection { background: color-mix(in oklch, var(--a1-accent) 28%, transparent); }
-:focus-visible { outline: 2px solid var(--a1-accent); outline-offset: 2px; border-radius: 6px; }
-body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-
-/* แสงพื้นหลังบนสุดของหน้า (ออโรรา) — อยู่หลังเนื้อหาเสมอ */
-.a1-aurora { pointer-events: none; position: absolute; left: 0; right: 0; top: 0; height: 640px; z-index: -1; overflow: hidden; }
-.a1-aurora::before, .a1-aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
-.a1-aurora::before { width: 620px; height: 380px; left: 50%; top: -220px; transform: translateX(-70%); background: color-mix(in oklch, var(--a1-accent) 30%, transparent); }
-.a1-aurora::after { width: 520px; height: 340px; left: 50%; top: -200px; transform: translateX(10%); background: color-mix(in oklch, var(--a1-accent-2) 22%, transparent); }
-[data-a1-dark] .a1-aurora::before, [data-a1-dark] .a1-aurora::after { opacity: .35; }
-
-/* ── แถบเมนูบน ── */
-.a1-nav { position: sticky; top: 0; z-index: 1000; font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, sans-serif;
-  --n-bg: rgb(255 255 255 / .72); --n-line: rgb(15 23 42 / .08); --n-text: #0f172a; --n-muted: #475569; --n-hover: rgb(15 23 42 / .05); --n-panel: #fff;
-  background: var(--n-bg); border-bottom: 1px solid var(--n-line);
-  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
-[data-a1-dark] .a1-nav { --n-bg: rgb(9 13 22 / .72); --n-line: rgb(255 255 255 / .08); --n-text: #f1f5f9; --n-muted: #94a3b8; --n-hover: rgb(255 255 255 / .06); --n-panel: #0d1320; }
-.a1-nav * { box-sizing: border-box; }
-.a1-nav-in { max-width: 1120px; margin: 0 auto; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 6px; }
-.a1-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--n-text); margin-right: 10px; flex: none; }
-.a1-logo img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 14px -4px color-mix(in oklch, var(--a1-accent) 60%, transparent); }
-.a1-logo b { font-size: 16px; font-weight: 800; letter-spacing: -.2px; line-height: 1.1; }
-.a1-logo small { display: block; font-size: 11px; font-weight: 500; color: var(--n-muted); letter-spacing: 0; }
-.a1-logo a { color: inherit; text-decoration: none; }
-.a1-logo-home { display: block; }
-.a1-logo .a1-powered { font-size: 10px; font-weight: 400; line-height: 1.3; opacity: .75; }
-.a1-logo .a1-powered a:hover { text-decoration: underline; }
-.a1-links { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.a1-link, .a1-drop > button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: none;
-  font: inherit; font-size: 14.5px; font-weight: 600; color: var(--n-muted); text-decoration: none; cursor: pointer; transition: color .15s, background .15s; }
-.a1-link:hover, .a1-drop > button:hover, .a1-drop.open > button { color: var(--n-text); background: var(--n-hover); }
-.a1-link[aria-current="page"] { color: var(--n-text); background: var(--n-hover); }
-.a1-drop { position: relative; }
-.a1-drop svg.chev { width: 14px; height: 14px; transition: transform .2s; }
-.a1-drop.open svg.chev { transform: rotate(180deg); }
-.a1-menu { position: absolute; top: calc(100% + 8px); left: -8px; min-width: 300px; padding: 6px; border-radius: 16px; background: var(--n-panel); border: 1px solid var(--n-line);
-  box-shadow: 0 24px 60px -20px rgb(2 6 23 / .35), 0 2px 6px rgb(2 6 23 / .06);
-  opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top left; pointer-events: none; transition: opacity .16s, transform .16s; }
-.a1-drop.open .a1-menu { opacity: 1; transform: none; pointer-events: auto; }
-.a1-menu a { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 11px; text-decoration: none; color: var(--n-text); }
-.a1-menu a:hover, .a1-menu a[aria-current="page"] { background: var(--n-hover); }
-.a1-menu .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
-  background: color-mix(in oklch, var(--a1-accent) 12%, transparent); color: var(--a1-accent); font-size: 17px; }
-.a1-menu b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.35; }
-.a1-menu span.d { display: block; font-size: 12.5px; color: var(--n-muted); line-height: 1.4; }
-.a1-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
-.a1-social { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--n-muted); transition: color .15s, background .15s; }
-.a1-social:hover { color: var(--n-text); background: var(--n-hover); }
-.a1-social svg { width: 18px; height: 18px; fill: currentColor; }
-.a1-cta { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 10px;
-  font-size: 14px; font-weight: 700; color: #fff !important; text-decoration: none; white-space: nowrap;
-  background: linear-gradient(135deg, var(--a1-accent), var(--a1-accent-2));
-  box-shadow: 0 8px 22px -10px color-mix(in oklch, var(--a1-accent) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .22); transition: transform .15s, filter .15s; }
-.a1-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.a1-burger { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--n-line); background: none; color: var(--n-text); cursor: pointer; place-items: center; }
-.a1-burger svg { width: 20px; height: 20px; }
-.a1-sheet { display: none; }
-
-@media (max-width: 860px) {
-  .a1-links, .a1-right .a1-social { display: none; }
-  .a1-burger { display: inline-grid; }
-  .a1-cta { height: 36px; padding: 0 12px; font-size: 13.5px; }
-  .a1-sheet { display: block; position: fixed; inset: 60px 0 auto 0; max-height: calc(100dvh - 60px); overflow-y: auto; padding: 10px 14px 18px;
-    background: var(--n-panel); border-bottom: 1px solid var(--n-line); box-shadow: 0 30px 60px -30px rgb(2 6 23 / .45);
-    opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; }
-  .a1-nav.open .a1-sheet { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
-  .a1-sheet p { margin: 14px 8px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--n-muted); }
-  .a1-sheet a.row { display: flex; gap: 12px; align-items: center; padding: 11px 10px; border-radius: 12px; text-decoration: none; color: var(--n-text); font-size: 15.5px; font-weight: 600; }
-  .a1-sheet a.row:hover, .a1-sheet a.row[aria-current="page"] { background: var(--n-hover); }
-  .a1-sheet a.row .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in oklch, var(--a1-accent) 12%, transparent); font-size: 16px; }
-  .a1-sheet .soc { display: flex; gap: 8px; margin: 14px 8px 0; }
-  .a1-sheet .soc a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 11px; border: 1px solid var(--n-line); color: var(--n-text); text-decoration: none; font-weight: 600; font-size: 14px; }
-  .a1-sheet .soc svg { width: 18px; height: 18px; fill: currentColor; }
-}
-@media (max-width: 380px) { .a1-logo small:not(.a1-powered) { display: none; } }
-
-/* ── เอฟเฟกต์แบบ Magic UI (CSS ล้วน) ── */
-.mu-host { position: relative; isolation: isolate; }
-.mu-dots { pointer-events: none; position: absolute; left: 0; right: 0; top: 0; height: 560px; z-index: -1;
-  background-image: radial-gradient(color-mix(in oklch, currentColor 14%, transparent) 1px, transparent 1px); background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); }
-.mu-beam { pointer-events: none; position: absolute; inset: calc(var(--mu-bw, 2px) * -1); border-radius: inherit; border: var(--mu-bw, 2px) solid transparent;
-  -webkit-mask: linear-gradient(#000, #000), linear-gradient(#000, #000); -webkit-mask-clip: padding-box, border-box; -webkit-mask-composite: xor;
-  mask: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-clip: padding-box, border-box; mask-composite: exclude; }
-.mu-beam::after { content: ''; position: absolute; aspect-ratio: 1; width: 170px;
-  background: linear-gradient(to left, oklch(0.80 0.15 75), oklch(0.66 0.20 330), transparent);
-  offset-anchor: 90% 50%; offset-path: rect(0 auto auto 0 round 170px); animation: mu-beam 9s linear infinite; }
-@keyframes mu-beam { to { offset-distance: 100%; } }
-.mu-shimmer, .a1-cta { position: relative; isolation: isolate; overflow: hidden; }
-.mu-shimmer::before, .a1-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .38) 50%, transparent 70%); transform: translateX(-120%); animation: mu-shimmer 3.4s ease-in-out infinite; }
-.a1-cta::before { z-index: 1; }
-@keyframes mu-shimmer { 0%, 35% { transform: translateX(-120%); } 70%, 100% { transform: translateX(120%); } }
-.mu-gradient-text { background: linear-gradient(90deg, currentColor, var(--a1-accent), var(--a1-accent-2), currentColor); background-size: 300% 100%;
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: mu-gradient 9s linear infinite; }
-@keyframes mu-gradient { to { background-position: 300% 0; } }
-.mu-spot { position: relative; isolation: isolate; transition: box-shadow .25s, transform .25s; }
-.mu-spot::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(260px circle at var(--mu-x, 50%) var(--mu-y, 50%), color-mix(in oklch, var(--a1-accent) 12%, transparent), transparent 70%); }
-.mu-spot:hover::before { opacity: 1; }
-.mu-spot:hover { box-shadow: 0 18px 40px -24px rgb(2 6 23 / .35); }
-.mu-on .mu-reveal { opacity: 0; filter: blur(6px); transform: translateY(10px); transition: opacity .55s cubic-bezier(.2,.7,.2,1), filter .55s, transform .55s cubic-bezier(.2,.7,.2,1); }
-.mu-on .mu-reveal.mu-in { opacity: 1; filter: none; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .mu-beam { display: none; }
-  .mu-shimmer::before, .a1-cta::before, .mu-gradient-text { animation: none; }
-  .mu-on .mu-reveal { opacity: 1; filter: none; transform: none; transition: none; }
-}
+/* ══ a1-shell: แถบเมนูบนร่วมทุกหน้า + ชั้นตกแต่งแบบ Magic UI (github.com/magicuidesign/magicui · MIT) ══
+   ต้นฉบับอยู่ docs/_shell/ — แก้ที่นั่นแล้ว `node scripts/web-shell.mjs` ห้ามแก้ในหน้าเว็บตรง ๆ จะถูกเขียนทับ
+   สีของแถบตั้งเองทั้งหมด (ไม่อิงตัวแปรของแต่ละหน้า ซึ่งตั้งชื่อไม่ตรงกัน) สว่าง/มืดตามพื้นหน้าจริง (shell.js ใส่ data-a1-dark) */
+
+:root { --a1-accent: oklch(0.58 0.17 252); --a1-accent-2: oklch(0.62 0.19 295); }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+::selection { background: color-mix(in oklch, var(--a1-accent) 28%, transparent); }
+:focus-visible { outline: 2px solid var(--a1-accent); outline-offset: 2px; border-radius: 6px; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+/* แสงพื้นหลังบนสุดของหน้า (ออโรรา) — อยู่หลังเนื้อหาเสมอ */
+.a1-aurora { pointer-events: none; position: absolute; left: 0; right: 0; top: 0; height: 640px; z-index: -1; overflow: hidden; }
+.a1-aurora::before, .a1-aurora::after { content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; }
+.a1-aurora::before { width: 620px; height: 380px; left: 50%; top: -220px; transform: translateX(-70%); background: color-mix(in oklch, var(--a1-accent) 30%, transparent); }
+.a1-aurora::after { width: 520px; height: 340px; left: 50%; top: -200px; transform: translateX(10%); background: color-mix(in oklch, var(--a1-accent-2) 22%, transparent); }
+[data-a1-dark] .a1-aurora::before, [data-a1-dark] .a1-aurora::after { opacity: .35; }
+
+/* ── แถบเมนูบน ── */
+.a1-nav { position: sticky; top: 0; z-index: 1000; font-family: 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, sans-serif;
+  --n-bg: rgb(255 255 255 / .72); --n-line: rgb(15 23 42 / .08); --n-text: #0f172a; --n-muted: #475569; --n-hover: rgb(15 23 42 / .05); --n-panel: #fff;
+  background: var(--n-bg); border-bottom: 1px solid var(--n-line);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
+[data-a1-dark] .a1-nav { --n-bg: rgb(9 13 22 / .72); --n-line: rgb(255 255 255 / .08); --n-text: #f1f5f9; --n-muted: #94a3b8; --n-hover: rgb(255 255 255 / .06); --n-panel: #0d1320; }
+.a1-nav * { box-sizing: border-box; }
+.a1-nav-in { max-width: 1120px; margin: 0 auto; height: 60px; padding: 0 16px; display: flex; align-items: center; gap: 6px; }
+.a1-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--n-text); margin-right: 10px; flex: none; }
+.a1-logo img { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 4px 14px -4px color-mix(in oklch, var(--a1-accent) 60%, transparent); }
+.a1-logo b { font-size: 16px; font-weight: 800; letter-spacing: -.2px; line-height: 1.1; }
+.a1-logo small { display: block; font-size: 11px; font-weight: 500; color: var(--n-muted); letter-spacing: 0; }
+.a1-logo a { color: inherit; text-decoration: none; }
+.a1-logo-home { display: block; }
+.a1-logo .a1-powered { font-size: 10px; font-weight: 400; line-height: 1.3; opacity: .75; }
+.a1-logo .a1-powered a:hover { text-decoration: underline; }
+.a1-links { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.a1-link, .a1-drop > button { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 9px; border: 0; background: none;
+  font: inherit; font-size: 14.5px; font-weight: 600; color: var(--n-muted); text-decoration: none; cursor: pointer; transition: color .15s, background .15s; }
+.a1-link:hover, .a1-drop > button:hover, .a1-drop.open > button { color: var(--n-text); background: var(--n-hover); }
+.a1-link[aria-current="page"] { color: var(--n-text); background: var(--n-hover); }
+.a1-drop { position: relative; }
+.a1-drop svg.chev { width: 14px; height: 14px; transition: transform .2s; }
+.a1-drop.open svg.chev { transform: rotate(180deg); }
+.a1-menu { position: absolute; top: calc(100% + 8px); left: -8px; min-width: 300px; padding: 6px; border-radius: 16px; background: var(--n-panel); border: 1px solid var(--n-line);
+  box-shadow: 0 24px 60px -20px rgb(2 6 23 / .35), 0 2px 6px rgb(2 6 23 / .06);
+  opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top left; pointer-events: none; transition: opacity .16s, transform .16s; }
+.a1-drop.open .a1-menu { opacity: 1; transform: none; pointer-events: auto; }
+.a1-menu a { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 11px; text-decoration: none; color: var(--n-text); }
+.a1-menu a:hover, .a1-menu a[aria-current="page"] { background: var(--n-hover); }
+.a1-menu .ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in oklch, var(--a1-accent) 12%, transparent); color: var(--a1-accent); font-size: 17px; }
+.a1-menu b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+.a1-menu span.d { display: block; font-size: 12.5px; color: var(--n-muted); line-height: 1.4; }
+.a1-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.a1-social { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: var(--n-muted); transition: color .15s, background .15s; }
+.a1-social:hover { color: var(--n-text); background: var(--n-hover); }
+.a1-social svg { width: 18px; height: 18px; fill: currentColor; }
+.a1-cta { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 10px;
+  font-size: 14px; font-weight: 700; color: #fff !important; text-decoration: none; white-space: nowrap;
+  background: linear-gradient(135deg, var(--a1-accent), var(--a1-accent-2));
+  box-shadow: 0 8px 22px -10px color-mix(in oklch, var(--a1-accent) 80%, transparent), inset 0 1px 0 rgb(255 255 255 / .22); transition: transform .15s, filter .15s; }
+.a1-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.a1-burger { display: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--n-line); background: none; color: var(--n-text); cursor: pointer; place-items: center; }
+.a1-burger svg { width: 20px; height: 20px; }
+.a1-sheet { display: none; }
+
+@media (max-width: 860px) {
+  .a1-links, .a1-right .a1-social { display: none; }
+  .a1-burger { display: inline-grid; }
+  .a1-cta { height: 36px; padding: 0 12px; font-size: 13.5px; }
+  .a1-sheet { display: block; position: fixed; inset: 60px 0 auto 0; max-height: calc(100dvh - 60px); overflow-y: auto; padding: 10px 14px 18px;
+    background: var(--n-panel); border-bottom: 1px solid var(--n-line); box-shadow: 0 30px 60px -30px rgb(2 6 23 / .45);
+    opacity: 0; transform: translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity .18s, transform .18s, visibility .18s; }
+  .a1-nav.open .a1-sheet { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
+  .a1-sheet p { margin: 14px 8px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--n-muted); }
+  .a1-sheet a.row { display: flex; gap: 12px; align-items: center; padding: 11px 10px; border-radius: 12px; text-decoration: none; color: var(--n-text); font-size: 15.5px; font-weight: 600; }
+  .a1-sheet a.row:hover, .a1-sheet a.row[aria-current="page"] { background: var(--n-hover); }
+  .a1-sheet a.row .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in oklch, var(--a1-accent) 12%, transparent); font-size: 16px; }
+  .a1-sheet .soc { display: flex; gap: 8px; margin: 14px 8px 0; }
+  .a1-sheet .soc a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 11px; border: 1px solid var(--n-line); color: var(--n-text); text-decoration: none; font-weight: 600; font-size: 14px; }
+  .a1-sheet .soc svg { width: 18px; height: 18px; fill: currentColor; }
+}
+@media (max-width: 380px) { .a1-logo small:not(.a1-powered) { display: none; } }
+
+/* ── เอฟเฟกต์แบบ Magic UI (CSS ล้วน) ── */
+.mu-host { position: relative; isolation: isolate; }
+.mu-dots { pointer-events: none; position: absolute; left: 0; right: 0; top: 0; height: 560px; z-index: -1;
+  background-image: radial-gradient(color-mix(in oklch, currentColor 14%, transparent) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%); }
+.mu-beam { pointer-events: none; position: absolute; inset: calc(var(--mu-bw, 2px) * -1); border-radius: inherit; border: var(--mu-bw, 2px) solid transparent;
+  -webkit-mask: linear-gradient(#000, #000), linear-gradient(#000, #000); -webkit-mask-clip: padding-box, border-box; -webkit-mask-composite: xor;
+  mask: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-clip: padding-box, border-box; mask-composite: exclude; }
+.mu-beam::after { content: ''; position: absolute; aspect-ratio: 1; width: 170px;
+  background: linear-gradient(to left, oklch(0.80 0.15 75), oklch(0.66 0.20 330), transparent);
+  offset-anchor: 90% 50%; offset-path: rect(0 auto auto 0 round 170px); animation: mu-beam 9s linear infinite; }
+@keyframes mu-beam { to { offset-distance: 100%; } }
+.mu-shimmer, .a1-cta { position: relative; isolation: isolate; overflow: hidden; }
+.mu-shimmer::before, .a1-cta::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .38) 50%, transparent 70%); transform: translateX(-120%); animation: mu-shimmer 3.4s ease-in-out infinite; }
+.a1-cta::before { z-index: 1; }
+@keyframes mu-shimmer { 0%, 35% { transform: translateX(-120%); } 70%, 100% { transform: translateX(120%); } }
+.mu-gradient-text { background: linear-gradient(90deg, currentColor, var(--a1-accent), var(--a1-accent-2), currentColor); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: mu-gradient 9s linear infinite; }
+@keyframes mu-gradient { to { background-position: 300% 0; } }
+.mu-spot { position: relative; isolation: isolate; transition: box-shadow .25s, transform .25s; }
+.mu-spot::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--mu-x, 50%) var(--mu-y, 50%), color-mix(in oklch, var(--a1-accent) 12%, transparent), transparent 70%); }
+.mu-spot:hover::before { opacity: 1; }
+.mu-spot:hover { box-shadow: 0 18px 40px -24px rgb(2 6 23 / .35); }
+.mu-on .mu-reveal { opacity: 0; filter: blur(6px); transform: translateY(10px); transition: opacity .55s cubic-bezier(.2,.7,.2,1), filter .55s, transform .55s cubic-bezier(.2,.7,.2,1); }
+.mu-on .mu-reveal.mu-in { opacity: 1; filter: none; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mu-beam { display: none; }
+  .mu-shimmer::before, .a1-cta::before, .mu-gradient-text { animation: none; }
+  .mu-on .mu-reveal { opacity: 1; filter: none; transform: none; transition: none; }
+}
 @media print { .a1-nav, .a1-aurora, .mu-dots, .mu-beam { display: none !important; } }
 /* เฉพาะหน้านี้ */
 .wrap > header.top .brand { display: none; }
@@ -378,59 +379,59 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 </head>
 <body>
 <!-- a1-shell:start -->
-<nav class="a1-nav" aria-label="เมนูหลัก">
-  <div class="a1-nav-in">
-    <div class="a1-logo">
-      <a class="a1-logo-home" href="https://agent1.agent1hub.com/start" aria-label="Agent-1 หน้าแรก"><img src="https://agent1.agent1hub.com/media/brand/icon-192.png" alt="" width="32" height="32"></a>
-      <span><a class="a1-logo-home" href="https://agent1.agent1hub.com/start" tabindex="-1"><b>Agent-1</b><small>AI Automation Platform</small></a><small class="a1-powered">Powered by <a href="https://agent1hub.com">agent1hub.com</a></small></span>
-    </div>
-    <ul class="a1-links">
-      <li><a class="a1-link" href="https://www.agent1hub.com/">หน้าหลัก</a></li>
-      <li><a class="a1-link" href="https://agent1.agent1hub.com/start" data-path="/start">เริ่มใช้งาน</a></li>
-      <li><a class="a1-link" href="https://agent1.agent1hub.com/price" data-path="/price">ราคา</a></li>
-      <li class="a1-drop">
-        <button type="button" aria-expanded="false" aria-haspopup="true">คู่มือ
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="a1-menu" role="menu">
-          <a href="https://agent1.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span><span><b>ติดตั้งครั้งแรก</b><span class="d">ดาวน์โหลด · ปลดล็อก Windows/Mac · กรอกคีย์</span></span></a>
-          <a href="https://agent1.agent1hub.com/" data-path="/"><span class="ic">📘</span><span><b>คู่มือตั้งค่าฉบับเต็ม</b><span class="d">ตั้งค่าหลังเปิดแอปครั้งแรก ทีละขั้นพร้อมภาพ</span></span></a>
-          <a href="https://agent1.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span><span><b>ขอคีย์ Google AI ฟรี</b><span class="d">ทางเลือกเสริม 10 ขั้น ราว 3 นาที</span></span></a>
-          <a href="https://agent1.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span><span><b>เกมไลฟ์ใน LIVE Studio</b><span class="d">วางเกมไลฟ์ TikTok ครั้งแรก</span></span></a>
-          <a href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>คลิปคู่มือ 2 ตอน</b><span class="d">หน้าตาใหม่ (ธ.ค. 2569) บน YouTube</span></span></a>
-        </div>
-      </li>
-      <li><a class="a1-link" href="https://agent1.agent1hub.com/agent" data-path="/agent">ตัวแทนขาย</a></li>
-      <li><a class="a1-link" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy">สั่งซื้อ</a></li>
-    </ul>
-    <div class="a1-right">
-      <a class="a1-social" href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg></a>
-      <a class="a1-social" href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
-      <a class="a1-cta" href="https://agent1.agent1hub.com/register?mode=trial">ทดลองฟรี 7 วัน</a>
-      <button class="a1-burger" type="button" aria-label="เปิดเมนู" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="a1-sheet">
-    <a class="row" href="https://www.agent1hub.com/"><span class="ic">🏠</span>หน้าหลัก Agent1Hub</a>
-    <a class="row" href="https://agent1.agent1hub.com/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
-    <a class="row" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
-    <a class="row" href="https://agent1.agent1hub.com/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
-    <a class="row" href="https://agent1.agent1hub.com/agent" data-path="/agent"><span class="ic">🤝</span>สมัครตัวแทนขาย</a>
-    <p>คู่มือ</p>
-    <a class="row" href="https://agent1.agent1hub.com/start" data-path="/start"><span class="ic">🚀</span>เริ่มใช้งานใน 10 นาที</a>
-    <a class="row" href="https://agent1.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span>ติดตั้งครั้งแรก</a>
-    <a class="row" href="https://agent1.agent1hub.com/" data-path="/"><span class="ic">📘</span>คู่มือตั้งค่าฉบับเต็ม</a>
-    <a class="row" href="https://agent1.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span>ขอคีย์ Google AI ฟรี</a>
-    <a class="row" href="https://agent1.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span>เกมไลฟ์ใน LIVE Studio</a>
-    <a class="row" href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span>คลิปคู่มือ 2 ตอน</a>
-    <div class="soc">
-      <a href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg>Facebook</a>
-      <a href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>YouTube</a>
-    </div>
-  </div>
-</nav>
+<nav class="a1-nav" aria-label="เมนูหลัก">
+  <div class="a1-nav-in">
+    <div class="a1-logo">
+      <a class="a1-logo-home" href="https://agent1.agent1hub.com/start" aria-label="Agent-1 หน้าแรก"><img src="https://agent1.agent1hub.com/media/brand/icon-192.png" alt="" width="32" height="32"></a>
+      <span><a class="a1-logo-home" href="https://agent1.agent1hub.com/start" tabindex="-1"><b>Agent-1</b><small>AI Automation Platform</small></a><small class="a1-powered">Powered by <a href="https://agent1hub.com">agent1hub.com</a></small></span>
+    </div>
+    <ul class="a1-links">
+      <li><a class="a1-link" href="https://www.agent1hub.com/">หน้าหลัก</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/start" data-path="/start">เริ่มใช้งาน</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/price" data-path="/price">ราคา</a></li>
+      <li class="a1-drop">
+        <button type="button" aria-expanded="false" aria-haspopup="true">คู่มือ
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="a1-menu" role="menu">
+          <a href="https://agent1.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span><span><b>ติดตั้งครั้งแรก</b><span class="d">ดาวน์โหลด · ปลดล็อก Windows/Mac · กรอกคีย์</span></span></a>
+          <a href="https://agent1.agent1hub.com/" data-path="/"><span class="ic">📘</span><span><b>คู่มือตั้งค่าฉบับเต็ม</b><span class="d">ตั้งค่าหลังเปิดแอปครั้งแรก ทีละขั้นพร้อมภาพ</span></span></a>
+          <a href="https://agent1.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span><span><b>ขอคีย์ Google AI ฟรี</b><span class="d">ทางเลือกเสริม 10 ขั้น ราว 3 นาที</span></span></a>
+          <a href="https://agent1.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span><span><b>เกมไลฟ์ใน LIVE Studio</b><span class="d">วางเกมไลฟ์ TikTok ครั้งแรก</span></span></a>
+          <a href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>คลิปคู่มือ 2 ตอน</b><span class="d">หน้าตาใหม่ (ธ.ค. 2569) บน YouTube</span></span></a>
+        </div>
+      </li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/agent" data-path="/agent">ตัวแทนขาย</a></li>
+      <li><a class="a1-link" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy">สั่งซื้อ</a></li>
+    </ul>
+    <div class="a1-right">
+      <a class="a1-social" href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg></a>
+      <a class="a1-social" href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg></a>
+      <a class="a1-cta" href="https://agent1.agent1hub.com/register?mode=trial">ทดลองฟรี 7 วัน</a>
+      <button class="a1-burger" type="button" aria-label="เปิดเมนู" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="l1" d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="a1-sheet">
+    <a class="row" href="https://www.agent1hub.com/"><span class="ic">🏠</span>หน้าหลัก Agent1Hub</a>
+    <a class="row" href="https://agent1.agent1hub.com/register?mode=trial" data-path="/register" data-mode="trial"><span class="ic">🎁</span>ทดลองใช้ฟรี 7 วัน</a>
+    <a class="row" href="https://agent1.agent1hub.com/register?mode=buy" data-path="/register" data-mode="buy"><span class="ic">🛒</span>สั่งซื้อ / ต่ออายุ</a>
+    <a class="row" href="https://agent1.agent1hub.com/price" data-path="/price"><span class="ic">💎</span>ราคา</a>
+    <a class="row" href="https://agent1.agent1hub.com/agent" data-path="/agent"><span class="ic">🤝</span>สมัครตัวแทนขาย</a>
+    <p>คู่มือ</p>
+    <a class="row" href="https://agent1.agent1hub.com/start" data-path="/start"><span class="ic">🚀</span>เริ่มใช้งานใน 10 นาที</a>
+    <a class="row" href="https://agent1.agent1hub.com/install" data-path="/install"><span class="ic">⬇</span>ติดตั้งครั้งแรก</a>
+    <a class="row" href="https://agent1.agent1hub.com/" data-path="/"><span class="ic">📘</span>คู่มือตั้งค่าฉบับเต็ม</a>
+    <a class="row" href="https://agent1.agent1hub.com/api-key" data-path="/api-key"><span class="ic">🔑</span>ขอคีย์ Google AI ฟรี</a>
+    <a class="row" href="https://agent1.agent1hub.com/gamelive" data-path="/gamelive"><span class="ic">🎮</span>เกมไลฟ์ใน LIVE Studio</a>
+    <a class="row" href="https://www.youtube.com/playlist?list=PLG4_b_92ogSY" target="_blank" rel="noopener"><span class="ic">▶</span>คลิปคู่มือ 2 ตอน</a>
+    <div class="soc">
+      <a href="https://www.facebook.com/Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21h3Z"/></svg>Facebook</a>
+      <a href="https://www.youtube.com/@Agent1hub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z"/></svg>YouTube</a>
+    </div>
+  </div>
+</nav>
 <div class="a1-aurora" aria-hidden="true"></div>
 <!-- a1-shell:end -->
 <div class="wrap">
@@ -442,12 +443,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       <a class="navbtn" href="./install.html">← วิธีติดตั้งครั้งแรก</a>
     </div>
     <h1 class="title">เริ่มต้นใช้งาน Agent-1</h1>
-    <p class="lede">เปิดแอปได้แล้วใช่ไหม? ใช้ได้สองแบบ — ให้ AI ดูแลช่องให้ (1-Pilot) หรือสั่งเองทีละเมนู ตัวช่วยตั้งค่าถามก่อนแล้วพาตั้งเฉพาะของที่แบบนั้นต้องใช้ ราว 10 นาทีในหน้าต่างเดียว</p>
+    <p class="lede">เปิดแอปได้แล้วใช่ไหม? ใช้ได้สองแบบ — ให้ AI ดูแลช่องให้ (1-Pilot) หรือสั่งเองทีละเมนู หน้าตั้งค่ามีชุดเดียว 8 ขั้น ทำครั้งเดียวใช้ได้ทุกแบบ ขั้นไหนยังไม่พร้อมข้ามไปก่อนได้</p>
     <div class="chips">
       <span class="chip"><b>สองแบบ</b> ให้ AI ดูแล / สั่งเอง</span>
-      <span class="chip"><b>5 ขั้นบังคับ</b> ~10 นาที</span>
+      <span class="chip"><b>8 ขั้น</b> ข้ามได้ กลับมาทำต่อได้</span>
       <span class="chip">ทำในหน้าต่างเดียว <b>ไม่ต้องสลับเมนู</b></span>
-      <span class="chip">ปรับปรุงหน้านี้ล่าสุด <b data-guide-updated>24 ธ.ค. 2569</b></span>
+      <span class="chip">ปรับปรุงหน้านี้ล่าสุด <b data-guide-updated>25 ธ.ค. 2569</b></span>
     </div>
   </header>
 
@@ -558,21 +559,21 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   <!-- ══════════════ สองแบบใช้งาน (0.403.0) — ข้อความตรงกับการ์ด TwoWays ใน packages/ui/src/pages/Manual.tsx ══════════════ -->
   <div class="group-head" id="two-ways">
     <h2>ใช้ได้สองแบบ</h2>
-    <p>ทั้งสองแบบใช้บัญชีผลิตคลิปและงานคิดชุดเดียวกัน เปลี่ยนใจได้ทุกเมื่อ ไม่มีอะไรหาย · ตั้งค่าเสร็จแล้วกดปุ่ม <b>"เริ่มทัวร์"</b> (ท้ายตัวช่วยตั้งค่า หรือในเมนูคู่มือเริ่มต้น) ระบบจะพาไปหน้าจริงแล้วชี้ปุ่มที่ต้องกดทีละขั้นจนคลิปแรกขึ้นช่อง — พักทัวร์ได้ตลอด (หรือกด Esc) แล้วกลับมาทำต่อจากป้ายมุมซ้ายล่าง</p>
+    <p>ทั้งสองแบบใช้บัญชีผลิตคลิปและงานคิดชุดเดียวกัน เปลี่ยนใจได้ทุกเมื่อ ไม่มีอะไรหาย · ตั้งค่าเสร็จแล้วกดปุ่ม <b>"เริ่มทัวร์"</b> (ในเมนูคู่มือเริ่มต้น) ระบบจะพาไปหน้าจริงแล้วชี้ปุ่มที่ต้องกดทีละขั้นจนคลิปแรกขึ้นช่อง — พักทัวร์ได้ตลอด (หรือกด Esc) แล้วกลับมาทำต่อจากป้ายมุมซ้ายล่าง</p>
   </div>
   <div class="prep">
     <div class="prep-item"><b>แบบที่ 1 · ให้ AI ดูแลช่อง (1-Pilot) — แนะนำสำหรับคนเริ่มใหม่</b>บอกแค่ว่าจะลงแพลตฟอร์มไหน AI ของคุณเองหาแนวที่กำลังมา ตั้งชื่อช่อง ตั้งเป้า คิดหัวข้อ สั่งผลิต ตรวจคลิป ทุกวัน คุณแค่อนุมัติคลิป · ต้องมีบัญชี Claude Pro หรือ ChatGPT Plus (หรือบัญชี Google ฟรีสำหรับ Gemini) ไม่มีค่า API เพิ่ม
       <ol style="margin:8px 0 0;padding-left:18px">
-        <li>ตัวช่วยตั้งค่า เลือก "ให้ AI ดูแลช่อง" → ปลดล็อก → บัญชีผลิตคลิป → งานคิด → เลือกแพลตฟอร์ม สมอง และสัดส่วนคลิป</li>
-        <li>หน้า 1-Pilot กล่อง "เริ่มจากตรงนี้" — ติดตั้งสมองแล้วล็อกอิน (ครั้งเดียวต่อเครื่อง)</li>
-        <li>ให้ AI หาแนวและตั้งชื่อช่อง ตั้งเป้าเปิดรายได้และเวลาโพสต์</li>
+        <li>ใส่คีย์ แล้วทำหน้าตั้งค่า 8 ขั้น: ส่วนเสริม → สมอง AI → บัญชีสร้างภาพและคลิป → บัญชีโซเชียล → คุมจากมือถือ → คีย์ API → ตรวจความพร้อม → เลือก 1-Pilot</li>
+        <li>เลือกช่องแรก — ช่องที่เชื่อมไว้แล้ว หรือสร้างช่องใหม่</li>
+        <li>ช่องใหม่ให้ AI หาแนวและตั้งชื่อ ตั้งเป้าเปิดรายได้และเวลาโพสต์</li>
         <li>เชื่อมบัญชีโซเชียลของช่อง (ปุ่ม "ล็อกอิน" ทีละแพลตฟอร์ม) + แต่งช่อง (ไม่บังคับ)</li>
         <li>ทำรอบแรก แล้วเปิดออโต้ — อนุมัติคลิปที่ 1-Cargo</li>
       </ol>
     </div>
     <div class="prep-item"><b>แบบที่ 2 · สั่งเองทีละเมนู</b>คุณกำหนดแนวช่องเอง เลือกหัวข้อ สั่งผลิต ตรวจ และตั้งตารางโพสต์อัตโนมัติ — คุมได้ทุกจุด เหมาะกับคนที่รู้แล้วว่าช่องจะทำอะไร หรืออยากใช้สูตรของเมนูเฉพาะทาง (ขายของ ละคร สารคดี นิยาย)
       <ol style="margin:8px 0 0;padding-left:18px">
-        <li>ตัวช่วยตั้งค่า เลือก "สั่งเองทีละเมนู" — ทำขั้น 3–8 ด้านล่างให้ในหน้าเดียว</li>
+        <li>หน้าตั้งค่า 8 ขั้นเดียวกัน — ทำขั้น 3–5 ด้านล่างและล็อกอินโซเชียลให้ในหน้าเดียว แล้วเลือก 1-Studio</li>
         <li>ขั้น 9 ตั้งตารางโพสต์และเปิดโหมดอัตโนมัติ</li>
         <li>ขั้น 10–16 เป็นทางเลือกเสริม ทำเมื่อจะใช้</li>
       </ol>
@@ -616,7 +617,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   </div>
 
   <div style="background:var(--ok-bg);border:1px solid var(--ok-line);border-radius:11px;padding:11px 14px;font-size:13.5px;margin:6px 0 0;color:var(--text)">
-    ★ กรอกซีเรียลผ่านแล้ว ระบบพาทำขั้น 4–7 ต่อในหน้าเดียวกันเลย ไม่ต้องไปหาเมนูเอง — เลื่อนดูด้านล่างเพื่อรู้ว่าแต่ละขั้นทำอะไร
+    ★ กรอกซีเรียลผ่านแล้ว ระบบพาไปหน้าตั้งค่า 8 ขั้นต่อเลย ไม่ต้องไปหาเมนูเอง — เลื่อนดูด้านล่างเพื่อรู้ว่าแต่ละขั้นทำอะไร
   </div>
 
   <!-- ══════════════ วางรากฐาน ══════════════ -->
@@ -646,7 +647,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       </details>
     </div>
     <div class="appmock">
-      <div class="crumb">ตั้งค่าครั้งแรก › ขั้นที่ 4 จาก 5</div>
+      <div class="crumb">ตั้งค่า › คีย์ API</div>
       <h4>งานคิดและเขียนบท</h4>
       <div class="sub">ใช้คิดหัวข้อ เขียนบท และสร้างภาพตัวละคร</div>
       <div class="f-label">คีย์ API</div>
@@ -669,7 +670,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       <details class="more">
         <summary>อยากใช้ Meta AI, Grok Imagine หรือ Google Vids แทน Google Flow ได้ไหม มีหลายบัญชีได้ไหม</summary>
         <div class="inner">
-          <p><b>ตัวช่วยตั้งค่าเลือกเครื่องมือได้แล้ว</b> (ตั้งแต่ 0.403.0) — Google Flow, Meta AI (ล็อกอินด้วย Facebook/Instagram), Google Vids (บัญชี Google AI Pro ขึ้นไป), Grok Imagine (ล็อกอิน grok.com ด้วยบัญชี X) หรือ ChatGPT (ภาพนิ่ง) · เครื่องมือเฉพาะทาง (Champa, Suno) ตั้งที่เมนู <b>ขั้นสูง › โปรไฟล์เบราว์เซอร์</b> · บัญชี Meta AI / ChatGPT ใช้ทำงานคิดแทนคีย์ในขั้น 4 ได้ด้วย</p>
+          <p><b>ล็อกอินได้หลายเครื่องมือในขั้น "บัญชีสร้างภาพและคลิป"</b> — Google Flow, Meta AI (ล็อกอินด้วย Facebook/Instagram), Google Vids (บัญชี Google AI Pro ขึ้นไป), Grok Imagine (ล็อกอิน grok.com ด้วยบัญชี X) หรือ ChatGPT (ภาพนิ่ง) · เครื่องมือเฉพาะทาง (Champa, Suno) ตั้งที่เมนู <b>ขั้นสูง › โปรไฟล์เบราว์เซอร์</b> · บัญชี Meta AI / ChatGPT ใช้ทำงานคิดแทนคีย์ในขั้น 4 ได้ด้วย</p>
           <p>ข้อต่างของ Meta AI: คลิปยาว <b>10 วินาทีตายตัว</b> เลือกความยาวไม่ได้ ไม่ใช้เครดิตแต่มีโควตารายวัน (บัญชีฟรีราว 5-6 คลิป/วัน) และยังสร้างภาพตัวละครไม่ได้ (งานสร้างภาพต้องใช้ Google Flow เท่านั้น)</p>
           <p>ข้อต่างของ Grok Imagine (เพิ่มใน 0.134.0 <b>ยังไม่ได้ทดสอบกับบัญชีจริง</b>): คลิปยาว <b>6, 10 หรือ 15 วินาที</b> มีเสียงในตัว ไม่ใช้เครดิตแต่ขึ้นกับแพ็กเกจของ grok.com — การสร้างวีดีโอต้องสมัคร SuperGrok บัญชีฟรีสร้างได้แค่ภาพ · ระบบสร้างภาพฉากก่อนแล้วค่อยทำเป็นคลิปแบบเดียวกับ Flow จึงทำภาพปกได้ · เริ่มจากหัวข้อเดียวแล้วดูบันทึกการทำงานก่อนเปิดใช้ทั้งช่อง</p>
           <p>ข้อต่างของ Google Vids (เพิ่มใน 0.140.0 ทดสอบกับบัญชีจริงแล้ว): ใช้บัญชี Google ที่เป็น <b>Google AI Pro ขึ้นไป</b> คลิปยาว <b>4-10 วินาที</b> มีเสียงในตัว ไม่ใช้เครดิตของ Flow แต่มีโควตารายวัน (รีเซ็ตราว 14:00 น.) · ทุกฉากแนบรูปตัวละครและรูปสินค้าจริง ระบบตัดเฉพาะชิ้นที่ขายออกจากรูปหน้าร้านที่มีหลายสี/หลายแบบให้เอง · แนะนำให้เปิดสวิตช์ “ให้ AI ช่วยตรวจสินค้าในคลิปกับภาพสินค้าต้นฉบับ” ของช่องไว้ ระบบจะสั่งสร้างใหม่เองเมื่อสินค้าไม่ตรงรูป · ครั้งแรกต้องเปิดหน้าต่างของโปรไฟล์ เข้า Vids กด AI Video → Ingredients แล้วกด <b>Agree</b> เงื่อนไขการใช้รูปเองหนึ่งครั้ง · รูปตัวละครที่แต่งตัวโป๊ถูก Vids ปฏิเสธ ให้ใช้รูปที่แต่งกายสุภาพ</p>
@@ -679,7 +680,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       </details>
     </div>
     <div class="appmock">
-      <div class="crumb">ตั้งค่าครั้งแรก › ขั้นที่ 3 จาก 5</div>
+      <div class="crumb">ตั้งค่า › บัญชีสร้างภาพและคลิป</div>
       <h4>บัญชีที่ใช้ผลิตคลิป</h4>
       <div class="sub">ใส่ได้หลายบัญชี ระบบผลิตพร้อมกันบัญชีละหนึ่งคลิป</div>
       <div class="card2">
@@ -712,7 +713,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
         <div class="inner">
           <p><b>ข้ามได้</b>ถ้าตั้งใจจะดาวน์โหลดคลิปจากคลังเนื้อหาไปโพสต์เอง — ส่วนอื่นของระบบยังทำงานครบ</p>
           <p><b>อย่าติ๊ก "ใช้ผลิตคลิป"</b> กับโปรไฟล์กลุ่มนี้ ไม่งั้นระบบจะเอาบัญชีโซเชียลไปเปิด Google Flow ผลิตคลิปด้วย</p>
-          <p>ห้ามใช้โปรไฟล์เดียวกันสองช่อง เพราะแพลตฟอร์มจะเห็นเป็นบัญชีเดียวสลับไปมา และระบบกด OTP แทนคุณไม่ได้ ต้องยืนยันตัวตนเองตั้งแต่รอบล็อกอินแรก</p>
+          <p><b>หลายเพจ หลายช่อง YouTube:</b> กด "สร้างจากเพจ Facebook" หรือ "สร้างจากช่อง YouTube" ในหน้าช่องทั้งหมด ล็อกอินครั้งเดียวเลือกได้ทุกเพจทุกช่องในบัญชี ก่อนโพสต์ระบบสลับไปช่องที่ถูกต้องและตรวจซ้ำให้เอง (หน้าต่างล็อกอิน Google ต้องปิดก่อนจึงอ่านช่องได้)</p>
+          <p>นอกจากสองทางนี้ ห้ามใช้โปรไฟล์เดียวกันสองช่อง เพราะแพลตฟอร์มจะเห็นเป็นบัญชีเดียวสลับไปมา และระบบกด OTP แทนคุณไม่ได้ ต้องยืนยันตัวตนเองตั้งแต่รอบล็อกอินแรก</p>
         </div>
       </details>
     </div>
@@ -751,7 +753,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       </details>
     </div>
     <div class="appmock">
-      <div class="crumb">ตั้งค่าครั้งแรก › ขั้นที่ 4 จาก 4</div>
+      <div class="crumb">ตั้งค่า › บัญชีโซเชียล</div>
       <h4>ช่องแรกของคุณ</h4>
       <div class="sub">สามข้อนี้คือสิ่งที่ AI ใช้คิดหัวข้อและเขียนบท</div>
       <div class="f-label">ชื่อช่อง</div>
@@ -873,7 +875,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
       <p>สร้างโปรไฟล์เบราว์เซอร์อีกตัว ติ๊ก "ใช้เป็นนักการตลาด" — ต้องเป็นคนละตัวกับโปรไฟล์ผลิตคลิป เพราะการกวาดสินค้าใช้เวลาหลายนาที ใช้ตัวเดียวกันสองงานจะแย่งแท็บกัน กด "เปิด" แล้วล็อกอิน<b>แผงนักการตลาด</b>ของ Shopee หรือ Lazada (คนละหน้ากับหน้าซื้อของ)</p>
       <p>ใช้เมนู <b>1-Market (หาสินค้าขายได้)</b> กวาดสินค้ามาเทียบก่อน ติ๊กช่องที่จะลง แล้วกด "ส่งเข้าช่อง + สร้างหัวข้อ" ปุ่มเดียว — ระบบเตรียมข้อมูลกับลิงก์ค่าคอมให้ครบทุกช่องที่ติ๊ก ลิงก์เป็นของบัญชีคุณเอง วางเป็นคอมเมนต์ใต้คลิปหลังโพสต์อัตโนมัติ</p>
       <p><b>HomePro / Big C / Lotus's</b> ใช้แผงนักการตลาดระบบเดียวกัน — ล็อกอิน affiliate.homepro.co.th · affiliate.bigc.co.th · affiliate.lotuss.com ไว้ในโปรไฟล์นักการตลาดตัวเดียวกัน แล้วเปิดเมนู <b>สินค้า › HomePro / Big C / Lotus's</b> ค้นสินค้าในหน้านั้น (หรือวางลิงก์หน้าสินค้า) ติ๊กชิ้นที่จะทำ แล้วกด "เตรียม + เขียนบท + สร้างหัวข้อ" — ระบบขอลิงก์ค่าคอมของบัญชีคุณและโหลดรูปจริงจากเว็บร้านให้เอง</p>
-      <p>ถ้าล็อกอินแผงไหน<b>หลุดหรือหมดอายุ</b> ระบบแจ้งที่กระดิ่งทันที และหน้าสินค้าของแหล่งนั้นขึ้นแถบสีส้มพร้อมปุ่ม "เปิดให้ล็อกอิน" กับ "ตรวจอีกครั้ง" — ล็อกอินใหม่แล้วทำต่อได้เลย</p>
+      <p>ถ้าล็อกอินแผงไหน<b>หลุดหรือหมดอายุ</b> ระบบแจ้งที่กระดิ่งทันที และหน้าสินค้าของแหล่งนั้นขึ้นแถบสีส้มพร้อมปุ่ม "เปิดให้ล็อกอิน" — ล็อกอินเสร็จแล้วระบบตรวจให้เอง ทำต่อได้เลย</p>
       <p>มีหลายบัญชีนักการตลาด ให้เลือก "โปรไฟล์นักการตลาดของช่องนี้" ในหน้าตั้งค่าช่องด้วย ไม่งั้นระบบไม่รู้ว่าค่าคอมของช่องนี้เข้าใบไหน</p>
     </div>
   </details>
@@ -1066,6 +1068,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   <details class="faq">
     <summary>อยากดูคลิปที่โพสต์ไปแล้วบนแพลตฟอร์ม เปิดจากไหน</summary>
     <div class="a">หน้า <b>ปฏิทินโพสต์</b> — กดตัวเลขวันเพื่อดูโพสต์ทั้งวัน คลิปที่ขึ้นแล้วมีปุ่ม "ดูโพสต์" เปิดคลิปจริงบนแพลตฟอร์มได้ทันที บางคลิปขึ้น "ยังไม่รู้ลิงก์" แทน — ไม่ใช่บั๊ก บางแพลตฟอร์ม (พบบ่อยกับ Facebook Reels) ไม่พาไปหน้าคลิปที่เพิ่งลง ระบบจึงยังไม่รู้ลิงก์ รอบเก็บยอดถัดไปจะตามหามาเติมให้เอง</div>
+  </details>
+  <details class="faq">
+    <summary>อยากลองโพสต์ YouTube โดยไม่ให้คนอื่นเห็น ทำได้ไหม</summary>
+    <div class="a">ได้ — ตอนตั้งเวลาหรือโพสต์ทันที เลือก YouTube แล้วดูหัวข้อ <b>"ใครดูคลิปนี้ได้"</b> เลือก "ไม่เป็นสาธารณะ" (เฉพาะคนที่มีลิงก์) หรือ "ส่วนตัว" (เฉพาะคุณ) ถ้าไม่เลือกจะเป็นสาธารณะ ส่วนคลิปที่ลงคิวอัตโนมัติเป็นสาธารณะเสมอ</div>
   </details>
   <details class="faq">
     <summary>คลิปขายของ — ดูยังไงว่าสินค้าในคลิปตรงกับของจริง</summary>
